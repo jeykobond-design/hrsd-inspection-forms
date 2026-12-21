@@ -1,6 +1,6 @@
 # HRSD Pipeline Inspection Forms — test copy for GitHub Pages
 
-This is a **test copy** of the inspection forms phone app. Use it to try the app on a phone before IT installs the SharePoint version: installing it on the home screen, working offline, readings, calculations, photos and PDF reports.
+This is a **test copy** of the inspection forms phone app. The app opens on a start screen where you choose the **Daily field inspection report** or the **Pipeline inspection forms**. Use it to try the app on a phone before IT installs the SharePoint version: installing it on the home screen, working offline, readings, calculations, photos and PDF reports.
 
 How it differs from the SharePoint version:
 - **Tests and photos are saved on the device only.** Nothing is sent to SharePoint, and other people can't see your tests. To move a test, use **Save site file** and then **Open site file**.
@@ -26,7 +26,7 @@ How it differs from the SharePoint version:
 3. Add it to the home screen:
    - iPhone: tap **Share**, then **Add to Home Screen**.
    - Android: tap **⋮**, then **Install app** (or **Add to Home screen**).
-4. Open **HRSD Inspect Test** from the home screen.
+4. Open **HRSD FI** from the home screen.
 
 ## Things to try
 
