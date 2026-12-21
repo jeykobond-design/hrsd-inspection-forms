@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b3192">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HRSD Inspections">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<title>Pipeline inspection forms (test copy)</title>
+<meta name="claude:search" content="Online version of a pipeline condition assessment workbook, with every test saved to a shared, searchable test database: an inspection entry form, a UST (ultrasonic thickness) data form and a coupon data form for iron, RCP and PCCP pipe, with the workbook's formulas live. It looks up nominal and critical wall thickness, classifies pitting, writes the observation sentences, and calculates remaining useful life, likelihood of failure and risk. Produces a condition assessment summary tech memo PDF, blank handwritten field forms and an Excel data export.">
+<link href="fonts.css" rel="stylesheet">
+<script>{let t='light';try{t=localStorage.getItem('dr-theme')==='dark'?'dark':'light'}catch(e){}document.documentElement.style.setProperty('color-scheme',t,'important')}</script>
+<style>
+:root{color-scheme:light dark;--indigo:#2b3192;--sky:#1cb1e3;--leaf:#1cab5b;--bg:light-dark(#f2f5fb,#0b0d26);--card:light-dark(#fff,#14173d);--ink:light-dark(#151838,#eceefb);--mut:light-dark(#585d84,#a2a7cf);--line:light-dark(#d7dbee,#2b3068);--band:light-dark(#2b3192,#1f2470);--teal:light-dark(#0b7fae,#4cc8f0);--green:light-dark(#127a42,#4fd28a);--warn:light-dark(#b3261e,#ff8a80);--field:light-dark(#f6f8fd,#0e1131);--tint:light-dark(#eceefa,#1c2060);--calc:light-dark(#eef8fc,#10284a);--swirl:linear-gradient(90deg,var(--sky),var(--leaf))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-height:44px}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--sky)}
+button{cursor:pointer;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+button:hover{border-color:var(--sky)}
+button.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* phone app */
+header{padding-top:env(safe-area-inset-top)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media (pointer:coarse),(max-width:700px){table.ust td input{font-size:16px}}
+@media (max-width:700px){html body header{position:static}}
+@media (display-mode:standalone){html{-webkit-tap-highlight-color:transparent}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--card);position:sticky;top:0;z-index:6;box-shadow:0 1px 0 var(--line)}
+header::after{content:'';display:block;height:4px;background:var(--swirl)}
+header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}
+.logo{height:38px;width:auto;background:#fff;border-radius:6px;padding:3px 6px}
+header h1{font-size:22px;flex:1 1 auto;color:light-dark(var(--indigo),#fff)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--field)}
+.seg button{min-height:38px;border:0;border-radius:999px;background:none;padding:0 14px;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--indigo);color:#fff}
+.seg button[data-th=dark][aria-pressed=true]{background:light-dark(var(--indigo),#eceefb);color:light-dark(#fff,#14173d)}
+.newb{border-color:var(--indigo);color:light-dark(var(--indigo),#c8ccff)}
+@media(max-width:700px){header{position:static}header h1{font-size:19px}}
+</style>
+<header><div class="wrap">
+  <img class="logo" alt="HRSD" src="logo.png">
+  <h1>Pipeline inspection forms</h1>
+  <div class="seg" role="group" aria-label="Color theme"><button type="button" data-th="light" aria-pressed="false">Light</button><button type="button" data-th="dark" aria-pressed="false">Dark</button></div>
+  <div class="acts">
+    <button type="button" id="bList">Test database / find site</button>
+    <button type="button" id="bNew" class="newb">+ New test</button>
+    <button type="button" id="bOpen">Open site file</button>
+    <button type="button" id="bSaveFile" hidden>Save site file</button>
+    <button type="button" id="bMemoTop" class="pri">Download PDF report</button>
+  </div>
+  <input type="file" id="fOpen" accept=".json,application/json" hidden>
+</div></header>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:22px 0 84px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero .mark{position:absolute;right:max(20px,calc(50% - 600px));top:50%;transform:translateY(-50%);width:210px;height:auto;opacity:.92;pointer-events:none}
+@media(max-width:700px){.hero .mark{width:120px;right:12px;top:18px;transform:none;opacity:.35}}
+.hero .kick{color:#bfe9f8;font-weight:600;font-size:15px}
+.hero h2{font-size:clamp(28px,5vw,44px);margin:4px 0 12px;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:15px}
+.chip b{font-weight:700}
+.chip.ok{background:var(--leaf);border-color:var(--leaf)}
+.chip.no{background:#ffe1dc;color:#7a1810;border-color:#ffe1dc}
+.sheet{margin-top:-60px;position:relative;z-index:2}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border-radius:10px 10px 0 0;border-bottom:0;background:light-dark(#dfe4f5,#1b1f52);color:var(--mut);min-height:46px}
+.tabs button[aria-selected=true]{background:var(--card);color:light-dark(var(--indigo),#fff);box-shadow:inset 0 3px 0 var(--sky)}
+</style>
+<div class="hero"><img class="mark" src="hrsd_icon_w.png" alt="" aria-hidden="true">
+<div class="wrap">
+  <div class="kick">Site ID</div>
+  <h2 id="hSite">New site</h2>
+  <div class="chips"><span class="chip" id="cStatus">Loading…</span><span class="chip" id="cSave">New test</span><span class="chip no" id="cDup" hidden>Another test in the database already uses this file name</span><span class="chip">File name <b id="cFile">—</b></span><span class="chip">Test <b id="cType">—</b></span><span class="chip">Nominal <b id="cNom">—</b></span><span class="chip">Risk <b id="cRisk">—</b></span></div>
+</div></div>
+
+<main class="wrap sheet">
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t-entry" aria-selected="true" data-tab="entry">1 · Entry form</button>
+  <button type="button" role="tab" id="t-test" aria-selected="false" data-tab="test">2 · Test form</button>
+  <button type="button" role="tab" id="t-res" aria-selected="false" data-tab="res">3 · Results &amp; reports</button>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.card>h3{font-size:19px;padding:11px 16px;background:var(--tint);color:light-dark(var(--indigo),#d4d7ff);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.card>h3 small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.body{padding:14px 16px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 14px}
+.out{min-height:44px;padding:9px 11px;border-radius:8px;background:var(--calc);border:1px dashed light-dark(#9fd7ec,#2c5f8a);font-weight:600;word-break:break-word}
+.out.big{font-size:20px}
+.err{color:var(--warn);font-weight:700}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.full{grid-column:1/-1}
+.req::after{content:' *';color:var(--warn)}
+.note{background:light-dark(#fff8e1,#2a2610);border:1px solid light-dark(#f0d98a,#5a4d1a);border-radius:10px;padding:10px 12px;font-size:15px}
+[hidden]{display:none!important}
+</style>
+<section id="p-entry" role="tabpanel" aria-labelledby="t-entry"></section>
+<section id="p-test" role="tabpanel" aria-labelledby="t-test" hidden></section>
+<section id="p-res" role="tabpanel" aria-labelledby="t-res" hidden></section>
+
+<p class="hint" style="padding:6px 0 40px">Formulas follow the INSPECTION_FORMS_DEMO workbook. Every test is saved automatically to this device (test copy) a few seconds after you stop typing; open <b>Test database</b> to find, reopen, copy or export any test. Pages: <a href="https://claude.ai/artifact/U534YjuAFKwZ9qW98WzjS5">Daily report form</a>.</p>
+</main>
+
+<style>
+.rq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.rq:first-child{border-top:0;padding-top:0}
+.rq .q{font-weight:600}
+.rq .q small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.rq .ans{display:grid;gap:8px}
+.rq .sent{grid-column:1/-1;background:var(--calc);border-left:4px solid var(--sky);padding:8px 12px;border-radius:6px;min-height:20px}
+.rq .sent:empty{display:none}
+@media(max-width:700px){.rq{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ust{border-collapse:collapse;font-size:15px;min-width:1020px;width:100%}
+table.ust th{background:var(--tint);color:light-dark(var(--indigo),#d4d7ff);font-weight:600;padding:6px 4px;border:1px solid var(--line);white-space:nowrap}
+table.ust td{border:1px solid var(--line);padding:3px}
+table.ust th:first-child{position:sticky;left:0;z-index:1;text-align:left;padding-left:8px}
+table.ust input{min-height:38px;padding:4px 4px;text-align:center;border-radius:5px;min-width:64px;font-size:15px}
+table.ust .pt{background:var(--calc);text-align:center;font-weight:600;min-width:80px}
+.ct{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px 10px;align-items:end}
+.ct .rh{font-weight:600;padding-bottom:10px;white-space:nowrap}
+@media(max-width:700px){.ct{grid-template-columns:repeat(2,minmax(0,1fr))}.ct .rh{grid-column:1/-1;padding:8px 0 0;border-top:1px solid var(--line)}}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.kpi div{background:var(--calc);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.kpi b{font:700 26px "Barlow Semi Condensed",sans-serif}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.t td.n{text-align:right;font-weight:600;white-space:nowrap}
+.dl{display:flex;flex-wrap:wrap;gap:10px}
+.dl button{min-height:48px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.ph figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ph figcaption{padding:8px;display:flex;gap:6px}
+.ph figcaption button{min-height:40px;padding:0 10px}
+.drop{display:flex;align-items:center;justify-content:center;min-height:90px;border:2px dashed var(--sky);border-radius:10px;color:var(--teal);font-weight:600;cursor:pointer;margin-top:12px;text-align:center;padding:10px}
+.drop input{display:none}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:440px;padding:20px}
+dialog::backdrop{background:rgba(5,8,25,.5)}
+dialog .a{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--indigo);border-bottom:3px solid var(--leaf);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;display:none;max-width:90vw}
+#load{position:fixed;inset:auto 16px 16px auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;z-index:20}
+</style>
+<style>
+#drawer{position:fixed;inset:0;z-index:20;display:none}
+#drawer.open{display:block}
+#drawer .sh{position:absolute;inset:0;background:rgba(5,8,25,.5)}
+#drawer .pn{position:absolute;top:0;right:0;bottom:0;width:min(1240px,100%);background:var(--card);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.pn .top{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.pn .top>div:first-child{display:flex;justify-content:space-between;align-items:center}
+.pn h2{font-size:24px;color:light-dark(var(--indigo),#fff)}.pn h2 small{font:500 15px Barlow,sans-serif;color:var(--mut);margin-left:8px}
+.pn .x{min-height:44px;width:44px;padding:0;border:0;background:none;font-size:24px;color:var(--mut)}
+.flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.flt>div{width:160px}.flt .g{flex:1 1 240px}.flt label{margin-bottom:2px;font-size:13px}
+#rl{overflow:auto;flex:1;padding:8px 16px}
+#rl table{width:100%;border-collapse:collapse;font-size:15px}
+#rl th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--card)}
+#rl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+#rl .n{text-align:right;white-space:nowrap}
+#rl td[data-l="Site ID"],#rl td[data-l="Line"],#rl td[data-l="Date"]{white-space:nowrap}
+#rl tr.cur td{background:light-dark(#e8f7fd,#142a52)}
+#rl em{color:var(--teal);font-style:normal;font-size:13px}
+#rl .act div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#rl .act div button{min-height:38px;padding:0 10px;font-size:14px}
+#rl .pdfb{background:var(--indigo);border-color:var(--indigo);color:#fff}
+#rl .rm{color:var(--warn)}
+.empty{padding:20px;color:var(--mut)}
+.look{background:var(--calc);border:1px solid light-dark(#9fd7ec,#2c5f8a);border-radius:10px;padding:10px 12px}
+.look label{color:light-dark(var(--indigo),#d4d7ff);font-size:15px}
+.lk{display:flex;gap:8px}.lk input{flex:1}
+.sres{border:1px solid var(--line);border-radius:12px;margin:10px 0 16px;overflow:hidden}
+.sres h3{background:var(--band);color:#fff;padding:10px 14px;font-size:20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.sres h3 small{font:500 14px Barlow,sans-serif;color:#cfe9f7}
+.sres .bd{padding:12px 14px;display:grid;gap:12px}
+.sres .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.sres .kv div{background:var(--calc);border-radius:8px;padding:6px 10px}
+.sres .kv span{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.sres .kv b{font:700 19px "Barlow Semi Condensed",sans-serif}
+.sres p{margin:0;font-size:15px}
+.sres .btns{display:flex;flex-wrap:wrap;gap:8px}
+.sres .btns button{min-height:42px}
+.sres .btns .pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+@media(max-width:800px){#rl .stack thead{display:none}#rl .stack tr{display:grid;padding:10px 4px;border-bottom:1px solid var(--line)}#rl .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}#rl .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}#rl .stack td.act{padding-inline-start:0;margin-top:6px}#rl .stack td.act div{justify-content:flex-start}}
+</style>
+<div id="drawer" aria-hidden="true"><div class="sh" data-close></div><div class="pn" role="dialog" aria-label="Test database">
+  <div class="top"><div><h2>Test database <small id="dbInfo"></small></h2><button type="button" data-close class="x" aria-label="Close">×</button></div>
+  <div class="look"><label for="qSite">Find by Site ID</label><div class="lk"><input id="qSite" list="siteList" placeholder="Type or pick a Site ID, e.g. 2025_NF-061_1" autocomplete="off"><button type="button" id="qSiteClr">Clear</button></div><datalist id="siteList"></datalist></div>
+  <div class="flt"><div class="g"><label for="q">Search</label><input id="q" type="search" placeholder="Site ID, line, location, facility, inspector…"></div><div><label for="qType">Test</label><select id="qType"><option value="">All</option><option>UST</option><option>COUPON</option><option>VISUAL INSPECTION</option><option>PPR</option><option>GPR</option><option>IMPACT ECHO</option></select></div><div><label for="qFrom">From</label><input id="qFrom" type="date"></div><div><label for="qTo">To</label><input id="qTo" type="date"></div><button type="button" id="qClear">Clear</button><button type="button" id="bXall" class="pri">Export to Excel</button></div></div>
+  <div id="rl"><div id="siteRes"></div><div id="rlT"></div></div>
+</div></div>
+<dialog id="dlg" aria-labelledby="dlgT"><h3 id="dlgT" style="font-size:20px;margin-bottom:6px"></h3><p id="dlgM" style="margin:0"></p><div class="a" id="dlgA"></div></dialog>
+<div id="toast" role="status"></div>
+<div id="load">Loading pipe thickness table…</div>
+
+<script src="config.js"></script>
+<script src="sp.js"></script>
+<script src="calc.js"></script>
+<script src="pdf.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const C = window.InspCalc;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+const NOMINAL = { classes: [50, 51, 52, 53, 54, 55, 56], dias: [3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 30, 36, 42, 48, 54],
+  vals: [[null, .25, .28, .31, .43, .37, .4], [null, .26, .29, .32, .35, .38, .41], [.25, .28, .31, .34, .37, .4, .43], [.27, .3, .33, .36, .39, .42, .45], [.29, .32, .35, .38, .41, .44, .47], [.31, .34, .37, .4, .43, .46, .49], [.33, .36, .39, .42, .45, .48, .51], [.34, .37, .4, .43, .46, .49, .52], [.35, .38, .41, .44, .47, .5, .53], [.36, .39, .42, .45, .48, .51, .54], [.38, .41, .44, .47, .5, .53, .56], [.39, .43, .47, .51, .55, .59, .63], [.43, .48, .53, .58, .63, .68, .73], [.47, .53, .59, .65, .71, .77, .83], [.51, .58, .65, .72, .79, .86, .93], [.57, .65, .73, .81, .89, .97, 1.05]] };
+const L = C.LISTS;
+const CLK = ['12:00', '1:30', '3:00', '4:30', '6:00', '7:30', '9:00', '10:30'];
+const clkVal = s => { const [h, m] = s.split(':').map(Number); return (h * 60 + m) / 1440; };
+const clkLbl = v => typeof v === 'number' ? C.TEXT(v, 'h:mm') : (v ?? '');
+
+let S = { id: null, v: {}, photos: [] }, W = null, ready = false, tab = 'entry', downloads = null;
+const PH = {}; // photo id -> dataURL
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 3400); }
+function ask(title, msg, btns) { return new Promise(r => { const d = $('dlg'); $('dlgT').textContent = title; $('dlgM').textContent = msg; $('dlgA').innerHTML = btns.map((b, i) => `<button type="button" data-i="${i}"${b[2] ? ' class="pri"' : ''}>${esc(b[0])}</button>`).join(''); $('dlgA').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); r(btns[+b.dataset.i][1]); }; d.oncancel = () => r(null); d.showModal(); }); }
+
+/* ---------- field helpers ---------- */
+const opts = (list, v, blankLbl = 'Select…') => `<option value="">${blankLbl}</option>` + list.map(o => { const [val, lbl] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${String(v ?? '') === String(val) ? ' selected' : ''}>${esc(lbl)}</option>`; }).join('');
+function fld(a, lbl, t, o = {}) {
+  const id = 'f_' + a.replace(/!/g, '_') + (o.sfx || ''), v = S.v[a];
+  let h;
+  if (t === 'sel') h = `<select id="${id}" data-a="${a}" data-t="sel">${opts(o.list, v, o.blank)}</select>`;
+  else if (t === 'clock') h = `<select id="${id}" data-a="${a}" data-t="clock">${opts(CLK, clkLbl(v), 'Select…')}</select>`;
+  else if (t === 'area') h = `<textarea id="${id}" data-a="${a}" data-t="text" rows="${o.rows || 3}">${esc(v)}</textarea>`;
+  else if (t === 'date') h = `<input id="${id}" type="date" data-a="${a}" data-t="date" value="${typeof v === 'number' ? isoOf(v) : ''}">`;
+  else if (t === 'num') h = `<input id="${id}" type="text" inputmode="decimal" data-a="${a}" data-t="num" value="${esc(v)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`;
+  else if (t === 'pct') h = `<input id="${id}" type="text" inputmode="decimal" data-a="${a}" data-t="pct" value="${typeof v === 'number' ? +(v * 100).toFixed(4) : ''}" placeholder="%">`;
+  else h = `<input id="${id}" type="text" data-a="${a}" data-t="text" value="${esc(v)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`;
+  return `<div${o.cls ? ` class="${o.cls}"` : ''}><label for="${id}"${o.req ? ' class="req"' : ''}>${lbl}</label>${h}${o.hint ? `<p class="hint">${o.hint}</p>` : ''}</div>`;
+}
+const out = (a, lbl, f = 'txt', cls = '') => `<div${cls ? ` class="${cls}"` : ''}><label>${lbl}</label><div class="out" data-o="${a}" data-f="${f}"></div></div>`;
+const isoOf = s => { const [y, m, d] = C.ymd(s); return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+function parse(t, raw) {
+  const s = String(raw).trim();
+  if (t === 'date') return C.toSerial(s);
+  if (t === 'clock') return s ? clkVal(s) : null;
+  if (t === 'num') { if (s === '') return null; const n = +s.replace(/,/g, ''); return isNaN(n) ? s : n; }
+  if (t === 'pct') { if (s === '') return null; const n = +s.replace(/[%,]/g, ''); return isNaN(n) ? s : n / 100; }
+  if (t === 'sel') { if (s === '') return null; const n = +s; return (s !== '' && !isNaN(n) && /^-?\d+(\.\d+)?$/.test(s)) ? n : s; }
+  return raw === '' ? null : raw;
+}
+function fmt(a, f) {
+  if (!W) return '';
+  const v = W.get(a);
+  if (C.isErr(v)) return `<span class="err" title="Excel shows this error too. It usually means a value it needs is missing or outside the lookup tables.">${v.code}</span>`;
+  if (v === null || v === '') return f === 'txt' ? '' : '—';
+  if (typeof v === 'number') {
+    if (f === 'pct') return (+(v * 100).toFixed(2)) + '%';
+    if (f === 'date') { const [y, m, d] = C.ymd(v); return m + '/' + d + '/' + y; }
+    if (f === 'clock') return C.TEXT(v, 'h:mm');
+    if (f === 'n2') return v.toFixed(2);
+    if (f === 'n1') return v.toFixed(1);
+    return String(+v.toFixed(4));
+  }
+  return esc(v);
+}
+
+/* ---------- panels ---------- */
+const MATS = ['DIP', 'CAS', 'RCP', 'PCCP', 'RCPP', 'HDPE', 'PVC', 'VCP', 'AC', 'ESVC'];
+const CLASSES = [50, 51, 52, 53, 54, 55, 56, 125, 175, 250];
+const TYPES = ['VISUAL INSPECTION', 'UST', 'PPR', 'GPR', 'COUPON', 'IMPACT ECHO'];
+function renderEntry() {
+  $('p-entry').innerHTML = `
+  <div class="card"><h3>Section 1 — General information</h3><div class="body grid">
+    ${fld('E!B5', 'Date', 'date', { req: 1 })}${fld('E!D5', 'Install date', 'date')}
+    ${fld('E!B6', 'Site location', 'text')}${fld('E!D6', 'Station', 'text')}
+    ${fld('E!B7', 'City / state', 'text')}${fld('E!D7', 'Asset ID / Facility ID', 'text', { hint: 'Used to find this asset in the pipe thickness table.' })}
+    ${fld('E!B8', 'Line number', 'text', { req: 1 })}${fld('E!D8', 'CMMS WO # or CIP #', 'text')}
+    ${out('E!B9', 'Site ID')}${fld('E!D9', 'Test site ID', 'num', { req: 1 })}
+  </div></div>
+  <div class="card"><h3>Section 2 — Pipe specifications</h3><div class="body grid">
+    ${fld('E!B11', 'Pipe material', 'sel', { list: MATS })}${fld('E!D11', 'Pipe diameter (in.)', 'num')}
+    ${fld('E!B12', 'Pipe class / PSI', 'sel', { list: CLASSES })}${fld('E!D12', 'CA test type', 'sel', { list: TYPES, req: 1 })}
+    ${out('E!B13', 'Pipe nominal thickness (in.)', 'in')}${out('E!D13', 'Critical thickness (in.)', 'in')}
+  </div><p class="hint" style="padding:0 16px 14px">Nominal and critical thickness come from the pipe thickness table by material + diameter, narrowed by facility ID and class (the workbook's LET formula). For DIP with a class and no table match, nominal falls back to the DIP class chart.</p></div>
+  <div class="card"><h3>Section 3 — Notes / remarks</h3><div class="body">${fld('E!A15', 'Notes / remarks', 'area')}</div></div>
+  <div class="card"><h3>Section 4 — Technician / authorization</h3><div class="body grid">${fld('E!B18', 'Inspector name', 'text')}${fld('E!D18', 'Contractor', 'text')}</div></div>
+  <div class="card"><h3>Site file</h3><div class="body grid">${out('E!E27', 'Site file name (Year_LineNumber_Site-#)')}${out('E!E28', 'Status')}</div></div>`;
+}
+/* question row: q address or text, select address + list key, sentence address, optional detail */
+function qrow(qa, sel, listKey, sent, extra = '') {
+  const q = qa.includes('!') ? `<span data-o="${qa}" data-f="txt"></span>` : esc(qa);
+  return `<div class="rq"><div class="q">${q}</div><div class="ans"><select id="f_${sel.replace('!', '_')}" data-a="${sel}" data-t="sel" data-list="${listKey}" aria-label="Answer"></select>${extra}</div><div class="sent" data-o="${sent}" data-f="txt"></div></div>`;
+}
+function renderUST() {
+  const rows = C.CLOCKS.map((c, i) => { const r = 27 + i; return `<tr><th scope="row">${esc(c)}</th>${'BCDEFGHIJKL'.split('').map(col => `<td><input type="text" inputmode="decimal" data-a="U!${col}${r}" data-t="num" enterkeyhint="next" aria-label="${esc(c)} location ${col.charCodeAt(0) - 65}" value="${esc(S.v['U!' + col + r])}"></td>`).join('')}<td class="pt" data-o="U!M${r}" data-f="txt"></td><td><input type="text" inputmode="decimal" data-a="U!N${r}" data-t="num" enterkeyhint="next" aria-label="${esc(c)} max pit depth" value="${esc(S.v['U!N' + r])}"></td></tr>`; }).join('');
+  const yn = ['YES', 'NO'], ynd = ['--', 'YES', 'NO'], dirs = ['--', 'N', 'E', 'S', 'W', 'NE', 'NW', 'SE', 'SW'];
+  return `
+  <div class="card"><h3>CA site information <small>UST data collection form</small></h3><div class="body grid">
+    ${out('U!B4', 'Site ID / failure WO#')}${out('U!F4', 'Critical wall thickness (in.)', 'in')}
+    ${fld('U!B5', 'GPS performed', 'sel', { list: ynd })}${fld('U!B6', 'GPS taken at top of pipe & ground', 'sel', { list: ynd })}
+    ${fld('U!F6', 'UST direction — from', 'sel', { list: dirs })}${fld('U!G6', 'UST direction — to', 'sel', { list: dirs })}
+    ${fld('U!B7', 'Measured depth to top of pipe (ft.)', 'num')}${out('U!B8', 'GIS material')}
+    ${fld('U!B9', 'Actual material', 'text')}${out('U!B10', 'GIS diameter (in.)')}
+    ${fld('U!B11', 'Measured circumference (in.)', 'num')}${fld('U!B12', 'Exterior coating', 'text')}
+    ${fld('U!F12', 'Interior coating', 'text')}${fld('U!B13', 'Pipe polywrapped', 'sel', { list: ynd })}
+    ${out('U!B14', 'Pipe class / PSI')}${out('U!B15', 'Pipe nominal thickness (in.)', 'in')}
+    ${fld('U!B16', 'Soil corrosivity', 'sel', { list: yn })}${fld('U!B19', 'Pitting location', 'sel', { list: ['TOP', 'MIDDLE', 'BOTTOM'] })}
+    ${fld('R!X4', 'Pre LoF (1–5)', 'num', { sfx: '_u', hint: 'Pre-assessment likelihood of failure (Rev LOF Calcs X4).' })}${fld('R!Y4', 'Pre CoF (1–5)', 'num', { sfx: '_u', hint: 'Consequence of failure (Rev LOF Calcs Y4).' })}
+  </div></div>
+  <div class="card"><h3>Ultrasonic thickness readings <small>Deep &gt; 25% · Medium 15–24.9% · Moderate 5–14.9% · Shallow &lt; 5% of nominal</small></h3><div class="body">
+    <div class="grid" style="margin-bottom:14px">${fld('U!B25', 'Sound velocity (in/µs)', 'num')}${out('U!E25', 'Average pitting type')}${fld('U!H25', 'Percent of pipe with pitting (%)', 'pct')}${out('U!K25', 'Max pit depth (in.)', 'in')}</div>
+    <div class="scroll"><table class="ust"><thead><tr><th>Position</th>${Array.from({ length: 11 }, (_, i) => `<th>Loc ${i + 1}</th>`).join('')}<th>Pitting type</th><th>Max pit depth (in.)</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="hint">Type <b>--</b> where a reading could not be collected. Pitting type per row is calculated from that row's max pit depth ÷ nominal thickness.</p>
+  </div></div>
+  <div class="card"><h3>Assessment observations</h3><div class="body">
+    <h3 style="font-size:17px;margin-bottom:6px">1. Visual observations</h3>
+    ${qrow('What was the overall condition of the pipe exterior?', 'U!G38', 'A', 'U!B39')}
+    ${qrow('What coating was applied to the UST locations, and when?', 'U!G40', 'B', 'U!B41', `<select data-a="U!J40" data-t="sel" data-list="C" aria-label="When"></select>`)}
+    ${qrow('U!B42', 'U!G42', 'G42', 'U!B43')}
+    ${qrow('Were there any notable site conditions or hardware? (detail is optional)', 'U!G44', 'F', 'U!B45', `<input type="text" data-a="U!J44" data-t="text" placeholder="Detail (optional)" aria-label="Detail" value="${esc(S.v['U!J44'])}">`)}
+    <h3 style="font-size:17px;margin:14px 0 6px">2. Condition assessment notes</h3>
+    ${qrow('Why was this site assessed?', 'U!G47', 'G', 'U!B48', `<input type="text" data-a="U!J47" data-t="text" placeholder="Detail (optional)" aria-label="Detail" value="${esc(S.v['U!J47'])}">`)}
+    ${qrow('How many feet of pipe were exposed?', 'U!G49', 'H', 'U!B50')}
+    ${qrow('How was the UT gauge sound speed set?', 'U!G51', 'I', 'U!B52')}
+    <h3 style="font-size:17px;margin:14px 0 6px">3. Risk score notes</h3>
+    ${qrow('Does a CoF note apply? (optional)', 'U!G55', 'J', 'U!B56')}
+    <div class="rq"><div class="q">How often is the event likely to occur (LoF)?</div><div class="out" data-o="U!G57" data-f="txt"></div><div class="sent" data-o="U!B58" data-f="txt"></div></div>
+    <div class="rq"><div class="q">How did the risk score change after the assessment?</div><div class="out" data-o="U!G59" data-f="txt"></div><div class="sent" data-o="U!B60" data-f="txt"></div></div>
+    <h3 style="font-size:17px;margin:14px 0 6px">4. Condition assessment summary</h3>
+    ${qrow('What is the overall condition rating?', 'U!G62', 'A', 'U!B63')}
+    <div class="rq"><div class="q">How many years of remaining useful life (RUL) does the pipe have?</div><div class="out" data-o="U!G64" data-f="txt"></div><div class="sent" data-o="U!B65" data-f="txt"></div></div>
+    <div class="rq"><div class="q">Is a follow-up condition assessment needed?</div><div class="out" data-o="U!G66" data-f="txt"></div><div class="sent" data-o="U!B67" data-f="txt"></div></div>
+    <p class="hint">Sentences appear once at least one UST reading is entered, as in the workbook. Risk numbers use the pre-assessment LoF and CoF on the Results tab.</p>
+  </div></div>`;
+}
+function renderCoupon() {
+  const yn = ['YES', 'NO'];
+  const blk = (title, rows) => `<div class="ct">${rows.map(([lab, cells]) => `<div class="rh">${lab}</div>${cells.map(([a, l, t]) => t === 'clock' ? fld(a, l, 'clock') : fld(a, l, 'num')).join('')}${'<div></div>'.repeat(4 - cells.length)}`).join('')}</div>`;
+  const rowsIron = [['Worst exterior corrosion', [['C!C59', 'Clock position', 'clock'], ['C!C60', 'Wall thickness (in)']]], ['Worst interior corrosion', [['C!C61', 'Clock position', 'clock'], ['C!C62', 'Wall thickness (in)']]], ['Highest thickness', [['C!C63', 'Clock position', 'clock'], ['C!C64', 'Wall thickness (in)']]], ['Coupon', [['C!C65', 'Clock position', 'clock'], ['C!C66', 'Wall thickness (in)']]]];
+  const rcp = (n, b) => [n, [['C!C' + b, 'Clock position', 'clock'], ['C!C' + (b + 1), 'Int. cover (in)'], ['C!C' + (b + 2), 'Ext. cover (in)'], ['C!C' + (b + 3), 'Wall thickness (in)']]];
+  const pccp = (n, b) => [n, [['C!C' + b, 'Clock position', 'clock'], ['C!C' + (b + 1), 'Int. cover (in)'], ['C!C' + (b + 2), 'Ext. cover (in)'], ['C!C' + (b + 3), 'Ext. core (in)']]];
+  return `
+  <div class="card"><h3>Section 1 — General site data <small>Coupon data collection form</small></h3><div class="body grid">
+    ${out('C!A4', 'Date', 'date')}${out('C!C4', 'Facility ID / asset ID')}${out('C!E4', 'Line number')}
+    ${out('C!A6', 'Pipe diameter (in.)')}${out('C!C6', 'Pipe material')}${fld('C!E6', 'Other material', 'text', { ph: 'NA' })}
+    ${out('C!A8', 'Pipe classification')}${out('C!C8', 'Nominal thickness (in)', 'in')}
+    ${fld('C!A10', 'Inspection reason', 'sel', { list: ['Abandonment', 'Pipe Rehab', 'Temporarily Out-of-Service', 'Emergency Repair'] })}
+    ${fld('C!C10', 'Soil corrosivity performed', 'sel', { list: yn })}
+    ${fld('C!A12', 'Coupon marked with flow direction & clock position', 'sel', { list: yn })}
+    ${fld('C!A14', 'Coupon type', 'sel', { list: ['TAP', 'FULL CYLINDER'] })}
+    ${fld('C!A16', 'Coupon collected', 'sel', { list: yn })}
+    ${out('C!A18', 'Coupon tag (YYMMDD_AssetID_Clock position)')}
+  </div></div>
+  <div class="card"><h3>Section 4 — Coupon data</h3><div class="body grid">
+    ${fld('C!B37', 'Easting (X)', 'num')}${fld('C!B38', 'Northing (Y)', 'num')}${fld('C!B39', 'Elevation (Z)', 'num')}
+    ${fld('C!A44', 'Coupon clock position', 'clock')}
+    ${fld('C!A41', 'Description of coupon location (nearest intersection, stationing…)', 'area', { cls: 'full', rows: 2 })}
+  </div></div>
+  <div class="card"><h3>Section 5 — Coupon thickness <small id="grpLbl"></small></h3><div class="body">
+    <div data-grp="IRON"><p class="hint" style="margin:0 0 10px">Ductile iron / cast iron / AC / PVC / HDPE: record thickness at several places on the coupon, including the maximum and minimum.</p>${blk('', rowsIron)}${fld('C!A68', 'Additional notes', 'area', { rows: 2 })}</div>
+    <div data-grp="RCP"><p class="hint" style="margin:0 0 10px">RCP / RCPP: overall thickness plus concrete cover over the reinforcement from the interior and exterior.</p>${blk('', [rcp('Worst external corrosion', 74), rcp('Worst internal corrosion', 78), rcp('Highest thickness', 82), rcp('Coupon', 86)])}${fld('C!A91', 'Additional notes', 'area', { rows: 2 })}</div>
+    <div data-grp="PCCP"><p class="hint" style="margin:0 0 10px">PCCP: interior core (with steel cylinder), exterior core (ECP only; leave blank for N/A) and exterior mortar. Exterior layers are measured before tapping.</p>${blk('', [pccp('Worst external corrosion', 100), pccp('Worst internal corrosion', 104), pccp('Highest thickness', 108), pccp('Coupon', 112)])}${fld('C!A117', 'Additional notes', 'area', { rows: 2 })}</div>
+    <div data-grp="OTHER" class="note">Coupon thickness and questions are set up for DIP, CAS, AC, PVC, HDPE, RCP, RCPP and PCCP only.</div>
+  </div></div>
+  <div class="card"><h3>Assessment observations</h3><div class="body">
+    <h3 style="font-size:17px;margin-bottom:6px">1. Visual observations</h3>
+    ${qrow('C!B123', 'C!D123', 'D123', 'C!B124')}
+    ${qrow('C!B125', 'C!D125', 'D125', 'C!B126')}
+    ${qrow('C!B127', 'C!D127', 'D127', 'C!B128', `<select data-a="C!F127" data-t="sel" data-list="F127" aria-label="Where"></select>`)}
+    ${qrow('C!B129', 'C!D129', 'D129', 'C!B130', `<input type="text" data-a="C!F129" data-t="text" placeholder="Detail (optional)" aria-label="Detail" value="${esc(S.v['C!F129'])}">`)}
+    <h3 style="font-size:17px;margin:14px 0 6px">2. Condition assessment notes</h3>
+    <div class="rq"><div class="q">What work was the coupon collected during?<small>Comes from Inspection reason above</small></div><div class="ans"><div class="out" data-o="C!D132" data-f="txt"></div><input type="text" data-a="C!F132" data-t="text" placeholder="Detail (optional)" aria-label="Detail" value="${esc(S.v['C!F132'])}"></div><div class="sent" data-o="C!B133" data-f="txt"></div></div>
+    ${qrow('C!B134', 'C!D134', 'D134', 'C!B135', `<select data-a="C!F134" data-t="sel" data-list="F134" aria-label="Second answer"></select>`)}
+    ${qrow('C!B136', 'C!D136', 'A', 'C!B137')}
+    <p class="hint">Sentences appear once a coupon value or clock position is entered, as in the workbook.</p>
+  </div></div>`;
+}
+function renderTest() {
+  const t = String(S.v['E!D12'] || '').trim().toUpperCase();
+  $('t-test').textContent = '2 · ' + (t === 'UST' ? 'UST form' : t === 'COUPON' ? 'Coupon form' : 'Test form');
+  $('p-test').dataset.kind = t;
+  $('p-test').innerHTML = t === 'UST' ? renderUST() : t === 'COUPON' ? renderCoupon() :
+    `<div class="card"><h3>Test form</h3><div class="body"><p class="note">Pick <b>UST</b> or <b>COUPON</b> as the CA test type on the Entry form. Site files are only set up for those two tests, as in the workbook.</p></div></div>`;
+}
+function renderRes() {
+  $('p-res').innerHTML = `
+  <div class="card"><h3>Reports and data</h3><div class="body">
+    <div class="dl">
+      <button type="button" class="pri" id="bMemo">Download PDF report (tech memo)</button>
+      <button type="button" id="bHandU">Blank UST handwritten form PDF</button>
+      <button type="button" id="bHandC">Blank coupon handwritten form PDF</button>
+      <button type="button" id="bXlsx">Excel data (DATABASE, MAIN_TABLE…)</button>
+    </div>
+    <p class="hint" id="dlHint">The handwritten forms come out blank for the field, with the site details already known filled in. To export every test at once, open <b>Test database</b> → Export to Excel.</p>
+  </div></div>
+  <div class="card"><h3>Failure risk <small>Rev LOF Calcs</small></h3><div class="body">
+    <div class="grid" style="margin-bottom:14px">${fld('R!X4', 'Pre-assessment LoF (1–5)', 'num', { hint: 'From the risk model, as typed into Rev LOF Calcs X4.' })}${fld('R!Y4', 'CoF (1–5)', 'num', { hint: 'Consequence of failure, Rev LOF Calcs Y4.' })}</div>
+    <div class="grid" style="margin-bottom:14px">${fld('R!I4o', 'Ext. min thickness override (in.)', 'num', { ph: 'Design table', hint: 'Leave blank to use the 6 ft depth design table (24″ DIP: 0.2031). Older reports used the 2.5 ft depth table (24″ DIP: 0.1817).' })}${fld('R!RCAP', 'M_RUL cap (years)', 'sel', { list: [75, 50], blank: '75 (default)', hint: '75 as in the current workbook; some older reports capped remaining life at 50.' })}</div>
+    <div class="kpi">
+      <div><span>Pre-assessment risk</span><b data-o="R!Z4" data-f="n2"></b></div>
+      <div><span>Post M_LoF</span><b data-o="R!AA4" data-f="n2"></b> <span data-o="P!M68" data-f="txt"></span></div>
+      <div><span>Post CoF</span><b data-o="R!AB4" data-f="n2"></b></div>
+      <div><span>Post-assessment risk</span><b data-o="R!AC4" data-f="n2"></b> <span data-o="P!G68" data-f="txt"></span></div>
+    </div>
+    <div id="matrix" style="margin-top:16px"></div>
+  </div></div>
+  <div class="card"><h3>Post M_LoF from the Rev LOF Calcs table <small>cells K11:U16 and T4</small></h3><div class="body">
+    <div class="scroll"><table class="t" id="lofTbl"><thead><tr><th>LoF criteria</th><th>Frequency of occurrence</th><th>Range</th><th class="n">LoF</th><th class="n">Low (yrs)</th><th class="n">High (yrs)</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint" id="lofHow"></p>
+  </div></div>
+  <div class="card"><h3>Remaining useful life analysis</h3><div class="body"><div class="scroll"><table class="t"><tbody>
+    ${[['Nominal thickness (in.)', 'R!H4', 'in'], ['Ext min (SF = 2.0) (in.)', 'R!I4', 'in'], ['Int min (SF = 2.0) (in.)', 'R!J4', 'in'], ['Minimum remaining wall (in.)', 'R!M4', 'in'], ['Wall loss (in.)', 'R!L4', 'in'], ['Loss %', 'R!K4', 'pct'], ['Pipe age (years)', 'R!N4', 'n1'], ['Annual wall loss (in./yr.)', 'R!P4', 'in'], ['RUL calc (years)', 'R!Q4', 'n1'], ['M_RUL (years, capped 0–75)', 'R!R4', 'n1'], ['Replacement date', 'R!S4', 'date'], ['M_LoF', 'R!T4', 'n2']]
+      .map(([l, a, f]) => `<tr><td>${l}</td><td class="n" data-o="${a}" data-f="${f}"></td></tr>`).join('')}
+  </tbody></table></div></div></div>
+  <div class="card" data-show="UST"><h3>UST data points <small>Locations 1–9, as in Rev LOF Calcs</small></h3><div class="body"><table class="t"><tbody>
+    ${[['UST data points collected', 'R!AJ50'], ['UST data points not collected', 'R!AJ51'], ['UST meeting nominal', 'P!B25'], ['UST exceeds nominal', 'R!AJ52'], ['< 10% wall reduction', 'R!AJ53'], ['> 10% < 20% wall reduction', 'R!AJ54'], ['> 20% < 30% wall reduction', 'R!AJ55'], ['> 30% wall reduction', 'R!AJ56']]
+      .map(([l, a]) => `<tr><td>${l}</td><td class="n" data-o="${a}" data-f="txt"></td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h3>Tech memo photos <small>"Insert images" area of the REPORT sheet</small></h3><div class="body">
+    <div class="ph" id="phGrid"></div>
+    <label class="drop">Add photos for the tech memo (up to 8; they are resized to fit the photo area)<input id="phIn" type="file" accept="image/*" multiple></label>
+  </div></div>`;
+}
+
+/* ---------- dynamic option lists ---------- */
+function listFor(k) {
+  const grp = W ? C.txt(W.get('L!W2')) : 'IRON', full = String(S.v['C!A14'] || '').trim().toUpperCase() === 'FULL CYLINDER';
+  switch (k) {
+    case 'G42': return String(S.v['U!B13'] || '').toUpperCase() === 'YES' ? L.E : L.D;
+    case 'D123': return grp === 'IRON' ? L.A : grp === 'RCP' ? L.Y : grp === 'PCCP' ? L.K : [];
+    case 'D125': return grp === 'IRON' ? L.L : grp === 'RCP' ? L.Z : grp === 'PCCP' ? L.M : [];
+    case 'D127': return grp === 'IRON' ? L.O : grp === 'RCP' ? L.S : grp === 'PCCP' ? L.P : [];
+    case 'F127': return grp === 'PCCP' ? L.Q : [];
+    case 'D129': return grp === 'PCCP' ? L.S : (grp === 'IRON' || grp === 'RCP') ? L.R : [];
+    case 'D134': return full ? L.H : L.T;
+    case 'F134': return full ? L.V : L.U;
+    default: return L[k] || [];
+  }
+}
+function syncLists() {
+  document.querySelectorAll('select[data-list]').forEach(el => {
+    const list = listFor(el.dataset.list), key = list.join('|');
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    const v = S.v[el.dataset.a];
+    el.innerHTML = opts(list, v, list.length ? 'Select…' : '—');
+    el.disabled = !list.length;
+    el.hidden = el.dataset.list === 'F127' && !list.length;
+  });
+}
+
+/* ---------- recompute + paint ---------- */
+function recalc() {
+  if (!ready) return;
+  W = C.compute(S.v);
+  syncLists();
+  document.querySelectorAll('[data-o]').forEach(el => { const h = fmt(el.dataset.o, el.dataset.f); if (el.innerHTML !== h) el.innerHTML = h; });
+  const grp = C.txt(W.get('L!W2')), kind = $('p-test').dataset.kind;
+  document.querySelectorAll('[data-grp]').forEach(el => el.hidden = el.dataset.grp !== grp);
+  if ($('grpLbl')) $('grpLbl').textContent = { IRON: 'Iron / AC / PVC / HDPE', RCP: 'RCP / RCPP', PCCP: 'PCCP', OTHER: 'Material not set up for coupons' }[grp] || '';
+  document.querySelectorAll('[data-show]').forEach(el => el.hidden = (String(S.v['E!D12'] || '').trim().toUpperCase() !== el.dataset.show));
+  // hero
+  $('hSite').textContent = C.txt(W.get('E!B9')) || 'New site';
+  const st = C.txt(W.get('E!E28')); const c = $('cStatus'); c.textContent = st; c.className = 'chip ' + (st === 'Ready' ? 'ok' : 'no');
+  $('cFile').textContent = C.txt(W.get('E!E27')) || '—';
+  $('cType').textContent = String(S.v['E!D12'] || '—');
+  $('cNom').innerHTML = fmt('E!B13', 'in') || '—';
+  $('cRisk').innerHTML = (fmt('R!Z4', 'n2') || '—') + ' → ' + (fmt('R!AC4', 'n2') || '—');
+  const fn = C.txt(W.get('E!E27')); $('cDup').hidden = !(fn && tests.some(t => t.id !== S.id && t.fileName === fn));
+  drawLof();
+  drawMatrix();
+}
+const LOFT = [['5 – Very high', 'Event will likely occur within a year', '5', 5, 0, 1], ['4 – High', 'Event will likely occur at least once every 1-5 years', '4 - 5', 4, 1, 5], ['3 – Moderate', 'Event will likely occur at least once every 6-15 years', '3 - 4', 3, 5, 15], ['2 – Low', 'Event will likely occur at least once every 16-50 years', '2 - 3', 2, 15, 50], ['1 – Very Low', 'Event will likely occur at least once every 51-100+ years', '1 - 2', 1, 50, 100]];
+function drawLof() {
+  const tb = document.querySelector('#lofTbl tbody'); if (!tb || !W) return;
+  const q = W.get('R!Q4'), r = W.get('R!R4'), t = W.get('R!T4'), ok = typeof r === 'number' && typeof q === 'number';
+  let band = -1; if (ok) band = q <= 0 || r <= 1 ? 0 : r <= 5 ? 1 : r <= 15 ? 2 : r <= 50 ? 3 : 4;
+  const h = LOFT.map((x, i) => `<tr${i === band ? ' style="background:var(--calc);font-weight:700"' : ''}><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td class="n">${x[3]}</td><td class="n">${x[4]}</td><td class="n">${x[5]}</td></tr>`).join('');
+  if (tb.innerHTML !== h) tb.innerHTML = h;
+  let how;
+  if (!ok) how = 'M_LoF cannot be calculated yet: the remaining useful life needs the readings, pit depth, nominal thickness, install date and a diameter that is in the design table.';
+  else {
+    const R = r.toFixed(2), T = typeof t === 'number' ? t.toFixed(4) : C.txt(t);
+    how = band === 0 ? `M_RUL = ${R} years falls in the 5 – Very high row (0–1 years, or RUL ≤ 0), so M_LoF = 5.` :
+      band === 1 ? `M_RUL = ${R} years falls in the 4 – High row (1–5 years). Excel's T4 formula: M_LoF = 5 − (M_RUL − 1) ÷ (15 − 1) = 5 − (${R} − 1) ÷ 14 = ${T}. Note: the formula divides by 14 (U14 − T13) here; the 1–5 year band width is 4.` :
+      band === 2 ? `M_RUL = ${R} years falls in the 3 – Moderate row (5–15 years). M_LoF = 4 − (M_RUL − 5) ÷ (15 − 5) = 4 − (${R} − 5) ÷ 10 = ${T}.` :
+      band === 3 ? `M_RUL = ${R} years falls in the 2 – Low row (15–50 years). M_LoF = 3 − (M_RUL − 15) ÷ (50 − 15) = 3 − (${R} − 15) ÷ 35 = ${T}.` :
+      `M_RUL = ${R} years falls in the 1 – Very Low row (50–100 years). M_LoF = 2 − (M_RUL − 50) ÷ (100 − 50) = 2 − (${R} − 50) ÷ 50 = ${T}.`;
+    how += ` M_RUL = (minimum remaining wall − external minimum thickness ${C.txt(W.get('R!I4'))}″) ÷ annual wall loss, capped at 0–${Number(S.v['R!RCAP']) === 50 ? 50 : 75} years.`;
+  }
+  const typ = String(S.v['E!D12'] || '').trim().toUpperCase(), nR = W.get('R!AJ50');
+  if (typ === 'UST' && nR === 0) how = '⚠ No UST readings yet — M_LoF is based on the max pit depth alone (nominal − max pit depth). Enter the readings on the UST form and the thinnest one will be used if it is lower. ' + how;
+  $('lofHow').textContent = how;
+}
+let rT; const later = () => { clearTimeout(rT); rT = setTimeout(recalc, 60); };
+
+function drawMatrix() {
+  const box = $('matrix'); if (!box || !W) return;
+  const num = a => { const v = W.get(a); return typeof v === 'number' ? v : null; };
+  const pre = [num('P!L66'), num('P!I66')], post = [num('P!L68'), num('P!I68')];
+  const C5 = { L: '#92d050', M: '#ffff00', H: '#ffc000', E: '#ff0000' };
+  const grid = ['MMHEE', 'MMHEE', 'LMMHH', 'LLMMM', 'LLLLL'];
+  const W0 = 520, H0 = 330, x0 = 70, y0 = 20, gw = 400, gh = 250, ticks = [1, 1.8, 2.6, 3.4, 4.2, 5];
+  const X = v => x0 + (Math.min(5, Math.max(1, v)) - 1) / 4 * gw, Y = v => y0 + gh - (Math.min(5, Math.max(1, v)) - 1) / 4 * gh;
+  let s = `<svg viewBox="0 0 ${W0} ${H0}" style="width:100%;max-width:640px;display:block" role="img" aria-label="Risk matrix with pre and post assessment points">`;
+  for (let r = 0; r < 5; r++) for (let cI = 0; cI < 5; cI++) s += `<rect x="${X(ticks[cI])}" y="${Y(ticks[5 - r])}" width="${X(ticks[cI + 1]) - X(ticks[cI])}" height="${Y(ticks[4 - r]) - Y(ticks[5 - r])}" fill="${C5[grid[r][cI]]}" stroke="#555" stroke-width=".8"/>`;
+  ticks.forEach(t => { s += `<text x="${X(t)}" y="${y0 + gh + 16}" font-size="12" text-anchor="middle" fill="currentColor">${t.toFixed(2)}</text><text x="${x0 - 8}" y="${Y(t) + 4}" font-size="12" text-anchor="end" fill="currentColor">${t.toFixed(2)}</text>`; });
+  s += `<text x="${x0 + gw / 2}" y="${H0 - 6}" font-size="13" text-anchor="middle" fill="currentColor">Likelihood of failure (LoF)</text><text transform="translate(16 ${y0 + gh / 2}) rotate(-90)" font-size="13" text-anchor="middle" fill="currentColor">Consequence of failure (CoF)</text>`;
+  const dot = (p, f, l) => p[0] !== null && p[1] !== null ? `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="${f}" stroke="#111" stroke-width="1.5"/><text x="${X(p[0]) + 12}" y="${Y(p[1]) - 10}" font-size="12" font-weight="700" fill="#111">${l}</text>` : '';
+  s += dot(pre, '#bfbfbf', 'Pre') + dot(post, '#1cb1e3', 'Post') + '</svg>';
+  box.innerHTML = s;
+}
+
+/* ---------- events ---------- */
+function onField(e) {
+  const el = e.target; if (!el.dataset || !el.dataset.a) return;
+  const a = el.dataset.a, v = parse(el.dataset.t, el.value);
+  if (v === null) delete S.v[a]; else S.v[a] = v;
+  document.querySelectorAll('[data-a="' + a + '"]').forEach(x => { if (x !== el && x.value !== el.value) x.value = el.value; });
+  if (a === 'E!D12') { renderTest(); bindTest(); }
+  save(); later();
+}
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.a && e.target.tagName !== 'SELECT') onField(e); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.a) onField(e); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; showTab(); });
+function showTab() { ['entry', 'test', 'res'].forEach(t => { $('p-' + t).hidden = t !== tab; $('t-' + (t === 'res' ? 'res' : t)).setAttribute('aria-selected', t === tab); }); }
+function bindTest() { syncLists(); }
+
+/* ---------- persistence: local draft + one database record per test ---------- */
+const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let sT, aT, db = null, assets = null, dbReady = false, local = false, tests = [], dirty = false, saving = false, savedAt = null, ver = 0, again = false;
+function save() {
+  clearTimeout(sT); sT = setTimeout(() => ls.set('insp-draft', { id: S.id, v: S.v, photos: S.photos, dirty, savedAt }), 300);
+  if (!Object.keys(S.v).length) return;
+  dirty = true; ver++; saveChip(); clearTimeout(aT); aT = setTimeout(() => dbSave(), 2500);
+}
+function summary() {
+  const w = ready ? C.compute(S.v) : null, t = a => w ? C.txt(C.isErr(w.get(a)) ? '' : w.get(a)) : '', n = a => { const x = w && w.get(a); return typeof x === 'number' ? x : null; };
+  return { id: S.id, v: S.v, photos: S.photos.filter(p => p.aid).map(p => ({ aid: p.aid, caption: p.caption || '' })),
+    siteId: t('E!B9'), fileName: t('E!E27'), status: t('E!E28'), date: typeof S.v['E!B5'] === 'number' ? S.v['E!B5'] : null,
+    type: String(S.v['E!D12'] || '').trim(), line: String(S.v['E!B8'] || ''), location: String(S.v['E!B6'] || ''), facility: String(S.v['E!D7'] || ''),
+    material: String(S.v['E!B11'] || ''), diameter: S.v['E!D11'] ?? '', inspector: String(S.v['E!B18'] || ''), contractor: String(S.v['E!D18'] || ''),
+    preRisk: n('R!Z4'), postRisk: n('R!AC4'), rul: n('R!R4'), updatedAt: Date.now() };
+}
+async function dbSave(loud) {
+  if (saving) { again = true; return; }
+  clearTimeout(aT);
+  if (!dbReady) { if (loud) toast('Still connecting to the test database — try again in a moment.'); return; }
+  if (!Object.keys(S.v).length) return;
+  const doc = summary(), v0 = ver; saving = true; saveChip();
+  try {
+    if (db) await db.doc('tests/' + doc.id).set(doc);
+    else { const all = ls.get('insp-tests') || {}; all[doc.id] = doc; if (!ls.set('insp-tests', all)) throw new Error('this device has no room left'); tests = Object.values(all); renderList(); }
+    savedAt = doc.updatedAt; if (ver === v0) dirty = false;
+    if (loud) toast(local ? 'Saved on this device' : 'Saved to the test database');
+  } catch (err) { toast('Not saved: ' + (err?.message || 'try again')); }
+  saving = false; saveChip(); ls.set('insp-draft', { id: S.id, v: S.v, photos: S.photos, dirty, savedAt });
+  if (again || (dirty && ver !== v0)) { again = false; aT = setTimeout(() => dbSave(), 1500); }
+}
+async function flush() { if (!dirty && !saving) return true; while (saving) await new Promise(r => setTimeout(r, 150)); if (dirty) await dbSave(); return !dirty; }
+function saveChip() { const c = $('cSave'); if (!c) return; c.className = 'chip' + (saving ? '' : dirty ? ' no' : savedAt ? ' ok' : ''); c.textContent = saving ? 'Saving to database…' : dirty ? 'Not saved yet' : savedAt ? 'Saved to database ' + new Date(savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'New test'; }
+const DB = (() => { let p; const open = () => p || (p = new Promise((r, j) => { try { const q = indexedDB.open('insp-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); } catch (e) { j(e); } }));
+  const tx = (m, f) => open().then(db => new Promise((r, j) => { const t = db.transaction('p', m), s = t.objectStore('p'); const q = f(s); t.oncomplete = () => r(q && q.result); t.onerror = () => j(t.error); }));
+  return { put: (k, v) => tx('readwrite', s => s.put(v, k)).catch(() => { }), get: k => tx('readonly', s => s.get(k)).catch(() => null), del: k => tx('readwrite', s => s.delete(k)).catch(() => { }), clear: () => tx('readwrite', s => s.clear()).catch(() => { }) }; })();
+
+/* ---------- photos ---------- */
+const okSrc = s => typeof s === 'string' && (/^data:image\//.test(s) || /^\/[^\s?#<>\x22']+\.(jpe?g|png)$/i.test(s));
+const blobSrc = aid => window.SP_PHOTO_URL(aid);
+function d2b(d) { const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(d); if (!m) throw new Error('Could not read image'); const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); return new Blob([u], { type: m[1] || 'image/jpeg' }); }
+function shrink(file, max = 1400) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error(/hei[cf]/i.test(file.type + file.name) ? 'HEIC photos are not supported by this browser — save as JPEG and try again' : 'Could not read image')); }; im.src = u; }); }
+function paintPhotos() {
+  const g = $('phGrid'); if (!g) return;
+  g.innerHTML = S.photos.map((p, i) => `<figure><img alt="Photo ${i + 1}" src="${okSrc(PH[p.id]) ? esc(PH[p.id]) : ''}"><figcaption><input type="text" data-pc="${i}" aria-label="Caption for photo ${i + 1}" placeholder="Caption" value="${esc(p.caption)}"><button type="button" data-pdel="${i}" aria-label="Remove photo ${i + 1}">×</button></figcaption></figure>`).join('');
+}
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.pc; if (i != null) { S.photos[+i].caption = e.target.value; save(); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pdel != null) { const p = S.photos.splice(+b.dataset.pdel, 1)[0]; if (p) { DB.del(p.id); delete PH[p.id]; } paintPhotos(); save(); }
+  else if (b.id === 'bMemo' || b.id === 'bMemoTop') runPdf('memo', b);
+  else if (b.id === 'bHandU') runPdf('ust', b);
+  else if (b.id === 'bHandC') runPdf('coupon', b);
+  else if (b.id === 'bXlsx') runXlsx(b, [S.v]);
+});
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'phIn') return;
+  const all = [...e.target.files], files = all.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)); e.target.value = '';
+  if (all.length > files.length) toast((all.length - files.length) + ' file(s) skipped: not an image.');
+  for (const f of files) {
+    if (S.photos.length >= 8) { toast('The tech memo holds up to 8 photos.'); break; }
+    try {
+      const d = await shrink(f), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      if (!dbReady) await new Promise(r => { const t = setInterval(() => { if (dbReady) { clearInterval(t); r(); } }, 100); setTimeout(() => { clearInterval(t); r(); }, 8000); });
+      if (assets) { const blob = d2b(d); const a = await assets.upload(blob); PH[id] = blobSrc(a.id); S.photos.push({ id, aid: a.id, caption: '' }); }
+      else { PH[id] = d; DB.put(id, d); S.photos.push({ id, caption: '' }); }
+      paintPhotos();
+    } catch (err) { toast('Photo not added: ' + (err?.message || 'upload failed')); }
+  }
+  paintPhotos(); save();
+});
+
+/* ---------- UST readings grid: Enter / arrow-key navigation ---------- */
+const GC = 'BCDEFGHIJKLN', GR0 = 27, GR1 = 34;
+function gridGo(col, row) { const el = document.querySelector(`table.ust input[data-a="U!${col}${row}"]`); if (el) { el.focus(); el.select(); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
+document.addEventListener('keydown', e => {
+  const t = e.target; if (!t.matches || !t.matches('table.ust input[data-a]') || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  const m = /^U!([A-Z])(\d+)$/.exec(t.dataset.a); if (!m) return;
+  let ci = GC.indexOf(m[1]), r = +m[2];
+  const all = t.selectionStart === 0 && t.selectionEnd === t.value.length;
+  const atStart = all || (t.selectionStart === 0 && t.selectionEnd === 0), atEnd = all || (t.selectionStart === t.value.length && t.selectionEnd === t.value.length);
+  if (e.key === 'Enter') {
+    if (e.shiftKey) { if (r > GR0) r--; else if (ci > 0) { ci--; r = GR1; } else return; }
+    else { if (r < GR1) r++; else if (ci < GC.length - 1) { ci++; r = GR0; } else return; }
+  } else if (e.key === 'ArrowDown') { if (r >= GR1) return; r++; }
+  else if (e.key === 'ArrowUp') { if (r <= GR0) return; r--; }
+  else if (e.key === 'ArrowRight') { if (!atEnd || ci >= GC.length - 1 || e.shiftKey) return; ci++; }
+  else if (e.key === 'ArrowLeft') { if (!atStart || ci <= 0 || e.shiftKey) return; ci--; }
+  else return;
+  e.preventDefault(); gridGo(GC[ci], r);
+});
+
+/* ---------- libraries + downloads ---------- */
+const libs = {};
+function lib(url, name) { return libs[name] || (libs[name] = new Promise((r, j) => { if (window[name]) return r(window[name]); const s = document.createElement('script'); s.src = url; s.onload = () => r(window[name]); s.onerror = () => { delete libs[name]; j(new Error('a library did not load — check your connection')); }; document.head.appendChild(s); })); }
+const imgCache = {};
+function dataURL(src) { return imgCache[src] || (imgCache[src] = fetch(src).then(r => { if (!r.ok) throw new Error('photo not available'); return r.blob(); }).then(b => new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b); })).catch(e => { delete imgCache[src]; throw e; })); }
+const safeName = s => String(s || '').replace(/[\\/:*?"<>|]/g, '-').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() || 'site';
+async function saveFile(name, data) {
+  if (!downloads) { toast('Downloads are not available in this view. Open the page in a browser.'); return false; }
+  try { await downloads.save({ filename: name, data }); return true; }
+  catch (err) { if (err?.code !== 'declined') toast(err?.code === 'host_unavailable' ? 'This app cannot save files — open the page in a browser.' : 'Not saved: ' + (err?.message || 'try again')); return false; }
+}
+async function runPdf(kind, btn, rec) {
+  if (!ready) return;
+  const Wx = rec ? C.compute(rec.v) : C.compute(S.v);
+  const ph = rec ? (rec.photos || []).map(p => ({ src: blobSrc(p.aid), caption: p.caption })) : S.photos.map(p => ({ src: PH[p.id], caption: p.caption }));
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Building PDF…';
+  try {
+    const { jsPDF } = await lib('jspdf.umd.min.js', 'jspdf');
+    const imgs = { logo: await dataURL('logo.png') };
+    if (kind === 'ust') imgs.pipe = await dataURL('ust_pipe.jpg');
+    if (kind === 'coupon') { imgs.iron = await dataURL('coup_iron.jpg'); imgs.rcp = await dataURL('coup_rcp.jpg'); imgs.pccp = await dataURL('coup_pccp.jpg'); }
+    const photos = [];
+    for (const p of ph) { if (!okSrc(p.src)) continue; try { photos.push({ src: /^data:/.test(p.src) ? p.src : await dataURL(p.src), caption: p.caption }); } catch (e) { } }
+    const doc = window.InspPDF[kind](jsPDF, Wx, C, imgs, photos);
+    const base = safeName(C.txt(Wx.get('E!E27')) || C.txt(Wx.get('E!B9')) || 'site');
+    const name = kind === 'memo' ? base + ' Tech Memo.pdf' : kind === 'ust' ? base + ' UST handwritten form.pdf' : base + ' Coupon handwritten form.pdf';
+    if (await saveFile(name, doc.output('blob'))) toast('PDF saved');
+  } catch (err) { toast('PDF not created: ' + (err?.message || err)); console.error(err); }
+  btn.disabled = false; btn.textContent = old;
+}
+let EXP = null;
+async function runXlsx(btn, vs, name) {
+  if (!ready || !vs.length) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Building workbook…';
+  try {
+    const XLSX = await lib('xlsx.full.min.js', 'XLSX');
+    EXP = EXP || await fetch('exports.json').then(r => r.json());
+    const Ws = vs.map(v => C.compute(v));
+    const wb = window.InspPDF.workbook(XLSX, Ws, C, EXP);
+    const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    if (await saveFile(name || safeName(C.txt(Ws[0].get('E!E27')) || 'site') + ' data.xlsx', new Blob([data]))) toast('Excel data saved' + (vs.length > 1 ? ' — ' + vs.length + ' tests' : ''));
+  } catch (err) { toast('Export failed: ' + (err?.message || err)); console.error(err); }
+  btn.disabled = false; btn.textContent = old;
+}
+
+/* ---------- site file ---------- */
+$('bSaveFile').onclick = async () => {
+  const photos = [];
+  for (const p of S.photos) { const s0 = PH[p.id]; if (!okSrc(s0)) continue; try { photos.push({ caption: p.caption, src: /^data:/.test(s0) ? s0 : await dataURL(s0) }); } catch (e) { } }
+  const data = JSON.stringify({ app: 'hrsd-inspection-forms', version: 1, saved: new Date().toISOString(), v: S.v, photos }, null, 1);
+  if (await saveFile(safeName(W ? C.txt(W.get('E!E27')) : '') + '.json', data)) toast('Site file saved');
+};
+$('bOpen').onclick = () => $('fOpen').click();
+$('fOpen').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (!j || j.app !== 'hrsd-inspection-forms' || typeof j.v !== 'object') throw new Error('this is not a site file from this page');
+    await flush();
+    await DB.clear(); for (const k in PH) delete PH[k];
+    const v = {}; for (const [k, x] of Object.entries(j.v)) if (/^[ECUR]![A-Z]+\d+$/.test(k) && (typeof x === 'number' || typeof x === 'string')) v[k] = x;
+    S = { id: uid(), v, photos: [] }; savedAt = null; dirty = false;
+    for (const p of (j.photos || []).slice(0, 8)) if (typeof p.src === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(p.src)) {
+      const id = 'p' + Math.random().toString(36).slice(2, 9);
+      try { if (assets) { const a = await assets.upload(d2b(p.src)); PH[id] = blobSrc(a.id); S.photos.push({ id, aid: a.id, caption: String(p.caption || '') }); continue; } } catch (err) { }
+      PH[id] = p.src; DB.put(id, p.src); S.photos.push({ id, caption: String(p.caption || '') });
+    }
+    rebuild(); save(); toast('Site file opened as a new test in the database');
+  } catch (err) { toast('Could not open: ' + err.message); }
+};
+async function fresh(v = {}) { await DB.clear(); for (const k in PH) delete PH[k]; S = { id: uid(), v, photos: [] }; savedAt = null; dirty = false; rebuild(); saveChip(); ls.set('insp-draft', { id: S.id, v: S.v, photos: [] }); if (Object.keys(v).length) save(); tab = 'entry'; showTab(); scrollTo(0, 0); }
+$('bNew').onclick = async () => {
+  if (Object.keys(S.v).length && !(await flush()) && !(await ask('Not saved', 'This test could not be saved to the database. Clear it anyway?', [['Cancel', false], ['Clear', true, 1]]))) return;
+  await fresh(); toast('New test — the forms are clear');
+};
+function rebuild() { renderEntry(); renderTest(); renderRes(); paintPhotos(); bindTest(); later(); saveChip(); }
+
+/* ---------- test database view ---------- */
+function drawer(o) { $('drawer').classList.toggle('open', o); $('drawer').setAttribute('aria-hidden', !o); document.body.style.overflow = o ? 'hidden' : ''; if (o) { renderList(); $('q').focus(); } }
+$('bList').onclick = () => drawer(true);
+$('drawer').addEventListener('click', e => { if (e.target.closest('[data-close]')) drawer(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('drawer').classList.contains('open') && !document.querySelector('dialog[open]')) drawer(false); });
+['q', 'qFrom', 'qTo', 'qType'].forEach(i => $(i).addEventListener('input', renderList));
+$('qClear').onclick = () => { $('q').value = $('qFrom').value = $('qTo').value = $('qType').value = ''; renderList(); };
+const dstr = s => { if (typeof s !== 'number') return '—'; const [y, m, d] = C.ymd(s); return m + '/' + d + '/' + y; };
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), f = C.toSerial($('qFrom').value), t = C.toSerial($('qTo').value), ty = $('qType').value;
+  return [...tests].sort((a, b) => (b.date || 0) - (a.date || 0) || (b.updatedAt || 0) - (a.updatedAt || 0)).filter(r =>
+    (!q || [r.siteId, r.fileName, r.line, r.location, r.facility, r.inspector, r.contractor, r.material].join(' ').toLowerCase().includes(q)) &&
+    (f === null || (r.date ?? -1) >= f) && (t === null || (r.date ?? 1e9) <= t) && (!ty || String(r.type).toUpperCase() === ty));
+}
+function renderList() {
+  if (!$('rl')) return;
+  renderSite();
+  const Lr = filtered(), n2 = x => typeof x === 'number' ? x.toFixed(2) : '—';
+  $('dbInfo').textContent = tests.length ? (Lr.length === tests.length ? tests.length + ' test' + (tests.length > 1 ? 's' : '') : Lr.length + ' of ' + tests.length + ' tests') : '';
+  $('bXall').disabled = !Lr.length;
+  $('rlT').innerHTML = Lr.length ? `<table class="stack"><thead><tr><th>Date</th><th>Site ID</th><th>Test</th><th>Line</th><th>Location</th><th>Inspector</th><th class="n">Risk pre → post</th><th>Actions</th></tr></thead><tbody>${Lr.map(r => `<tr${r.id === S.id ? ' class="cur"' : ''}><td data-l="Date"><b>${esc(dstr(r.date))}</b>${r.id === S.id ? ' <em>(open)</em>' : ''}</td><td data-l="Site ID">${esc(r.siteId)}${dupOf(r) ? ' <span class="err" title="Another test uses the same file name">same name</span>' : ''}</td><td data-l="Test">${esc(r.type)}</td><td data-l="Line">${esc(r.line)}</td><td data-l="Location">${esc(r.location)}</td><td data-l="Inspector">${esc(r.inspector)}</td><td data-l="Risk" class="n">${n2(r.preRisk)} → ${n2(r.postRisk)}</td><td data-l="" class="act"><div><button type="button" data-open="${esc(r.id)}">Open</button><button type="button" class="pdfb" data-pdf="${esc(r.id)}">PDF report</button><button type="button" data-copy="${esc(r.id)}">Copy as new test</button><button type="button" class="rm" data-rm="${esc(r.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty">${tests.length ? 'No tests match these filters.' : 'No tests in the database yet. Each test is saved here automatically as you fill in the forms.'}</div>`;
+}
+function renderSite() {
+  const dl = $('siteList'), ids = [...new Set(tests.map(t => t.siteId).filter(Boolean))].sort();
+  const key = ids.join('|'); if (dl.dataset.k !== key) { dl.dataset.k = key; dl.innerHTML = ids.map(i => `<option value="${esc(i)}"></option>`).join(''); }
+  const q = $('qSite').value.trim().toLowerCase(), box = $('siteRes');
+  if (!q) { box.innerHTML = ''; return; }
+  const hits = tests.filter(t => String(t.siteId || '').toLowerCase() === q).sort((a, b) => (b.date || 0) - (a.date || 0));
+  if (!hits.length) { box.innerHTML = `<div class="empty">No test with Site ID <b>${esc($('qSite').value.trim())}</b>. ${ids.length ? 'Pick one from the list as you type.' : ''}</div>`; return; }
+  if (!ready) { box.innerHTML = '<div class="empty">Loading the pipe thickness table…</div>'; return; }
+  box.innerHTML = hits.map(r => {
+    const w = C.compute(r.v || {}), T = a => { const v = w.get(a); return C.isErr(v) ? v.code : C.txt(v); };
+    const N = (a, f) => { const v = w.get(a); if (C.isErr(v)) return v.code; if (typeof v !== 'number') return C.txt(v) || '—'; return f === 'pct' ? (+(v * 100).toFixed(2)) + '%' : f === 'n2' ? v.toFixed(2) : f === 'n1' ? v.toFixed(1) : f === 'date' ? dstr(v) : String(+v.toFixed(4)); };
+    const typ = String(r.type || '').toUpperCase(), hand = typ === 'UST' ? 'ust' : typ === 'COUPON' ? 'coupon' : '';
+    const kv = [['Test', esc(r.type || '—')], ['Date', dstr(r.date)], ['Nominal (in.)', N('E!B13')], ['Critical (in.)', N('E!D13')], ['Min remaining wall (in.)', N('R!M4')], ['Max pit depth (in.)', N('M!AA2')], ['Wall loss', N('R!K4', 'pct')], ['RUL (years)', N('R!R4', 'n1')], ['Replacement date', N('R!S4', 'date')], ['Pre LoF → M_LoF', N('R!X4', 'n2') + ' → ' + N('R!T4', 'n2')], ['CoF', N('R!Y4', 'n2')], ['Risk pre → post', N('R!Z4', 'n2') + ' → ' + N('R!AC4', 'n2')]];
+    return `<div class="sres"><h3>${esc(r.siteId)} <small>${esc([r.line, r.location, r.inspector].filter(Boolean).join(' · '))}${r.id === S.id ? ' · open now' : ''}</small></h3><div class="bd">
+      <div class="kv">${kv.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+      ${T('P!C83') ? `<p><b>Condition summary:</b> ${esc(T('P!C83'))}</p>` : ''}${T('P!C85') ? `<p><b>Replacement planning:</b> ${esc(T('P!C85'))}</p>` : ''}${T('P!C87') ? `<p><b>Follow-up:</b> ${esc(T('P!C87'))}</p>` : ''}
+      <div class="btns"><button type="button" class="pri" data-pdf="${esc(r.id)}">Tech memo PDF</button>${hand ? `<button type="button" data-hand="${esc(r.id)}" data-k="${hand}">${hand === 'ust' ? 'UST' : 'Coupon'} handwritten form PDF</button>` : ''}<button type="button" data-xl="${esc(r.id)}">Excel data</button><button type="button" data-open="${esc(r.id)}">Open in forms</button></div>
+    </div></div>`;
+  }).join('') + (hits.length > 1 ? `<p class="hint" style="margin:0 0 10px">${hits.length} tests share this Site ID.</p>` : '');
+}
+$('qSite').addEventListener('input', renderSite);
+$('qSiteClr').onclick = () => { $('qSite').value = ''; renderSite(); $('qSite').focus(); };
+const dupOf = r => r.fileName && tests.some(t => t.id !== r.id && t.fileName === r.fileName);
+function load(r, copy) {
+  for (const k in PH) delete PH[k];
+  if (copy) {
+    const v = {}; for (const [k, x] of Object.entries(r.v || {})) if (/^(E|R)!/.test(k)) v[k] = x;
+    if (typeof v['E!D9'] === 'number') v['E!D9'] = v['E!D9'] + 1;
+    return fresh(v).then(() => toast('Copied as a new test — site and pipe details kept, test site # + 1'));
+  }
+  S = { id: r.id, v: { ...(r.v || {}) }, photos: (r.photos || []).map(p => { const id = 'p' + Math.random().toString(36).slice(2, 9); PH[id] = blobSrc(p.aid); return { id, aid: p.aid, caption: p.caption || '' }; }) };
+  savedAt = r.updatedAt || null; dirty = false; rebuild(); ls.set('insp-draft', { id: S.id, v: S.v, photos: S.photos, dirty, savedAt }); tab = 'entry'; showTab(); scrollTo(0, 0);
+}
+$('rl').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, id = d.open || d.copy || d.rm || d.pdf || d.hand || d.xl, r = tests.find(x => x.id === id); if (!r) return;
+  if (d.hand) { if (r.id === S.id) await flush(); runPdf(d.k, b, r.id === S.id ? null : r); return; }
+  if (d.xl) { if (r.id === S.id) await flush(); runXlsx(b, [r.id === S.id ? S.v : (r.v || {})], safeName(r.fileName || r.siteId || 'site') + ' data.xlsx'); return; }
+  if (d.pdf) { if (r.id === S.id) { await flush(); runPdf('memo', b); } else runPdf('memo', b, r); return; }
+  if (d.open || d.copy) { if (r.id === S.id && d.open) { drawer(false); return; } if (!(await flush()) && !(await ask('Not saved', 'The open test could not be saved. Leave it anyway?', [['Cancel', false], ['Leave', true, 1]]))) return; drawer(false); await load(r, !!d.copy); return; }
+  if (d.rm && await ask('Delete this test?', 'Delete ' + (r.siteId || 'this test') + ' (' + (r.type || 'no type') + ', ' + dstr(r.date) + ') from the database? This cannot be undone.', [['Cancel', false], ['Delete', true, 1]])) {
+    try { if (db) await db.doc('tests/' + id).delete(); else { const all = ls.get('insp-tests') || {}; delete all[id]; ls.set('insp-tests', all); tests = Object.values(all); renderList(); }
+      if (id === S.id) { clearTimeout(aT); dirty = false; await fresh(); } toast('Test deleted'); } catch (err) { toast('Not deleted: ' + (err?.message || 'try again')); }
+  }
+});
+$('bXall').onclick = () => { const Lr = filtered(); runXlsx($('bXall'), Lr.map(r => r.v || {}), 'Inspection test database ' + new Date().toISOString().slice(0, 10) + '.xlsx'); };
+
+/* ---------- theme toggle (shared with the daily report page) ---------- */
+{ const root = document.documentElement; let pick = 'light'; try { if (localStorage.getItem('dr-theme') === 'dark') pick = 'dark'; } catch (e) { }
+  const apply = () => { if (root.style.getPropertyValue('color-scheme') !== pick || root.style.getPropertyPriority('color-scheme') !== 'important') root.style.setProperty('color-scheme', pick, 'important'); document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === pick)); };
+  document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.th; try { localStorage.setItem('dr-theme', pick); } catch (err) { } apply(); });
+  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['style', 'data-theme', 'class'] }); apply(); }
+
+/* ---------- boot ---------- */
+async function start(h) {
+  const d = (h && h.v) ? h : ls.get('insp-draft');
+  if (d && d.v) { S = { id: d.id || uid(), v: d.v, photos: Array.isArray(d.photos) ? d.photos : [] }; dirty = !!d.dirty; savedAt = d.savedAt || null; }
+  else S = { id: uid(), v: {}, photos: [] };
+  window.claude?.hot?.snapshot?.(() => ({ id: S.id, v: S.v, photos: S.photos, dirty, savedAt }));
+  rebuild(); showTab();
+  for (const p of S.photos) { if (p.aid) PH[p.id] = blobSrc(p.aid); else { const x = await DB.get(p.id); if (x) PH[p.id] = x; } }
+  paintPhotos();
+  try {
+    const r = await fetch('pipe.json'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const reader = r.body && r.body.getReader ? r.body.getReader() : null; let txt;
+    if (reader) { const chunks = []; let n = 0; for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); n += value.length; $('load').textContent = 'Loading pipe thickness table… ' + Math.round(n / 1024) + ' KB'; } txt = new TextDecoder().decode(await new Blob(chunks).arrayBuffer()); }
+    else txt = await r.text();
+    C.setData(JSON.parse(txt), NOMINAL); ready = true; $('load').remove(); recalc(); renderSite(); if (dbReady && dirty) dbSave();
+  } catch (err) { $('load').textContent = 'The pipe thickness table did not load (' + err.message + '). Reload the page to try again.'; }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+(async () => {
+  const use = x => window.claude?.use ? window.claude.use(x).catch(() => null) : Promise.resolve(null);
+  const [dl, d0, as] = await Promise.all([use('downloads'), use('db'), use('assets')]);
+  downloads = dl; assets = as;
+  if (downloads) $('bSaveFile').hidden = false; else { const h = $('dlHint'); if (h) h.textContent = 'Downloads are not available in this view — open the page in a browser to save PDFs and files.'; }
+  if (d0) { db = d0; try { db.collection('tests').orderBy('updatedAt', 'desc').limit(1000).onSnapshot(s => { tests = s.docs.map(x => ({ ...x.data(), id: x.id })); renderList(); later(); }, () => toast('Could not load the test database')); } catch (e) { db = null; } }
+  if (!db) { local = true; tests = Object.values(ls.get('insp-tests') || {}); renderList(); }
+  if (assets) { let moved = 0; for (const p of S.photos) if (!p.aid && okSrc(PH[p.id]) && /^data:/.test(PH[p.id])) { try { const a = await assets.upload(d2b(PH[p.id])); p.aid = a.id; DB.del(p.id); PH[p.id] = blobSrc(a.id); moved++; } catch (e) { } } if (moved) { paintPhotos(); save(); } }
+  dbReady = true; if (ready && dirty) dbSave();
+})();
+}
+</script>
+</body>
+</html>
