@@ -1,6 +1,6 @@
 {
- "name": "HRSD Pipeline Inspection Forms (test)",
- "short_name": "HRSD Inspect Test",
+ "name": "HRSD FI",
+ "short_name": "HRSD FI",
  "id": "./index.html",
  "description": "UST and coupon inspection forms with risk calculations, tech memo PDFs and SharePoint storage.",
  "start_url": "./index.html",
