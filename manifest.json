@@ -2,7 +2,7 @@
  "name": "HRSD FI",
  "short_name": "HRSD FI",
  "id": "./index.html",
- "description": "UST and coupon inspection forms with risk calculations, tech memo PDFs and SharePoint storage.",
+ "description": "HRSD field inspection: daily field reports and pipeline inspection forms (UST and coupon) with PDF reports.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
