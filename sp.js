@@ -320,7 +320,8 @@
         banner('SharePoint storage is not available: ' + e.message + ' — tests will be kept on this device only until this is fixed. See the install guide.');
         throw e;
       }
-      return name === 'db' ? db : name === 'assets' ? assets : null;
+      // Test copy: photos stay in the form's own storage on this device (kept with each test, no service worker needed).
+      return name === 'db' ? db : name === 'assets' ? (CFG.deviceOnly ? null : assets) : null;
     }
   };
 

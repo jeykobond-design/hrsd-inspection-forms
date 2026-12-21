@@ -67,7 +67,7 @@ header h1{font-size:22px;flex:1 1 auto;color:light-dark(var(--indigo),#fff)}
     <button type="button" id="bNew" class="newb">+ New test</button>
     <button type="button" id="bOpen">Open site file</button>
     <button type="button" id="bSaveFile" hidden>Save site file</button>
-    <button type="button" id="bMemoTop" class="pri">Download PDF report</button>
+    <button type="button" id="bMemoTop" class="pri">Preview PDF report</button>
   </div>
   <input type="file" id="fOpen" accept=".json,application/json" hidden>
 </div></header>
@@ -165,6 +165,27 @@ table.t td.n{text-align:right;font-weight:600;white-space:nowrap}
 .phAdd .drop span{display:flex;flex-direction:column;gap:2px}.phAdd .drop b{font-size:17px}.phAdd .drop small{font-weight:500;color:var(--mut);font-size:13px}
 .phAdd .drop.cam{background:var(--indigo);border:2px solid var(--indigo);color:#fff}.phAdd .drop.cam small{color:#d9dcf7}
 .phAdd .drop.off{opacity:.45;pointer-events:none}
+button.drop{font:inherit;width:100%}
+#camDlg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff}
+#camDlg[open]{display:flex;flex-direction:column}
+#camDlg video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.camTop,.camBar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.camTop{padding-top:max(12px,env(safe-area-inset-top))}.camBar{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.camTop button,.camBar .flip{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px}
+#camShot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000;flex:0 0 auto}
+#camShot:active{transform:scale(.94)}#camShot:disabled{opacity:.4}
+.camThumb{width:56px;height:56px;border-radius:8px;background:#222 center/cover;flex:0 0 auto;border:2px solid #fff3}
+.camMsg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;line-height:1.5}
+.camMsg label{background:#fff;color:#111;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer}.camMsg input{display:none}
+.camFlash{animation:camF .25s}@keyframes camF{from{background:#fff}to{background:#000}}
+#pvDlg{width:min(980px,100vw);max-width:none;height:min(96vh,1200px);height:min(96dvh,1200px);padding:0;display:none;flex-direction:column}
+#pvDlg[open]{display:flex}
+.pvTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pvTop h3{flex:1 1 200px;margin:0;font-size:17px;word-break:break-word}
+.pvBody{flex:1;overflow:auto;background:light-dark(#dfe3ee,#070919);padding:14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pvBody img{width:100%;max-width:900px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+#printBox{display:none}
+@media print{body.printing>*:not(#printBox){display:none!important}body.printing #printBox{display:block}#printBox img{display:block;width:100%;page-break-after:always;break-after:page}@page{margin:0}}
 @media(max-width:560px){.phAdd{grid-template-columns:1fr}}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:440px;padding:20px}
 dialog::backdrop{background:rgba(5,8,25,.5)}
@@ -408,7 +429,8 @@ function renderRes() {
   $('p-res').innerHTML = `
   <div class="card"><h3>Reports and data</h3><div class="body">
     <div class="dl">
-      <button type="button" class="pri" id="bMemo">Download PDF report (tech memo)</button>
+      <button type="button" class="pri" id="bPrev">Preview report (tech memo)</button>
+      <button type="button" id="bMemo">Download PDF report</button>
       <button type="button" id="bHandU">Blank UST handwritten form PDF</button>
       <button type="button" id="bHandC">Blank coupon handwritten form PDF</button>
       <button type="button" id="bXlsx">Excel data (DATABASE, MAIN_TABLE…)</button>
@@ -417,7 +439,7 @@ function renderRes() {
   </div></div>
   <div class="card"><h3>Failure risk <small>Rev LOF Calcs</small></h3><div class="body">
     <div class="grid" style="margin-bottom:14px">${fld('R!X4', 'Pre-assessment LoF (1–5)', 'num', { hint: 'From the risk model, as typed into Rev LOF Calcs X4.' })}${fld('R!Y4', 'CoF (1–5)', 'num', { hint: 'Consequence of failure, Rev LOF Calcs Y4.' })}</div>
-    <div class="grid" style="margin-bottom:14px">${fld('R!I4o', 'Ext. min thickness override (in.)', 'num', { ph: 'Design table', hint: 'Leave blank to use the 6 ft depth design table (24″ DIP: 0.2031). Older reports used the 2.5 ft depth table (24″ DIP: 0.1817).' })}${fld('R!RCAP', 'M_RUL cap (years)', 'sel', { list: [75, 50], blank: '75 (default)', hint: '75 as in the current workbook; some older reports capped remaining life at 50.' })}</div>
+    <div class="grid" style="margin-bottom:14px">${fld('R!I4o', 'Ext. min thickness override (in.)', 'num', { ph: 'Design table', hint: 'Leave blank to use the 6 ft depth design table (24″ DIP: 0.2031). Older reports used the 2.5 ft depth table (24″ DIP: 0.1817).' })}${fld('R!RCAP', 'M_RUL cap (years)', 'sel', { list: [50], blank: '75 (default)', hint: '75 as in the current workbook; some older reports capped remaining life at 50.' })}</div>
     <div class="kpi">
       <div><span>Pre-assessment risk</span><b data-o="R!Z4" data-f="n2"></b></div>
       <div><span>Post M_LoF</span><b data-o="R!AA4" data-f="n2"></b> <span data-o="P!M68" data-f="txt"></span></div>
@@ -441,7 +463,7 @@ function renderRes() {
   <div class="card"><h3>Tech memo photos <small>"Insert images" area of the REPORT sheet</small></h3><div class="body">
     <p class="hint" id="phCount" aria-live="polite" style="margin:0 0 10px"></p>
     <div class="phAdd">
-      <label class="drop cam" id="phCamL"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span><b>Take photo</b><small>Opens the camera — each photo goes straight into the report</small></span><input id="phCam" type="file" accept="image/*" capture="environment"></label>
+      <button type="button" class="drop cam" id="phCamL"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span><b>Take photo</b><small>Opens the camera — each photo goes straight into the report</small></span></button><input id="phCam" type="file" accept="image/*" capture="environment" hidden>
       <label class="drop" id="phInL"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span><b>Upload photos</b><small>Choose pictures already on this phone or computer</small></span><input id="phIn" type="file" accept="image/*" multiple></label>
     </div>
     <div class="ph" id="phGrid" style="margin-top:14px"></div>
@@ -562,7 +584,7 @@ function save() {
 }
 function summary() {
   const w = ready ? C.compute(S.v) : null, t = a => w ? C.txt(C.isErr(w.get(a)) ? '' : w.get(a)) : '', n = a => { const x = w && w.get(a); return typeof x === 'number' ? x : null; };
-  return { id: S.id, v: S.v, photos: S.photos.filter(p => p.aid).map(p => ({ aid: p.aid, caption: p.caption || '' })),
+  return { id: S.id, v: S.v, photos: S.photos.map(p => p.aid ? { aid: p.aid, caption: p.caption || '' } : { lid: p.id, caption: p.caption || '' }),
     siteId: t('E!B9'), fileName: t('E!E27'), status: t('E!E28'), date: typeof S.v['E!B5'] === 'number' ? S.v['E!B5'] : null,
     type: String(S.v['E!D12'] || '').trim(), line: String(S.v['E!B8'] || ''), location: String(S.v['E!B6'] || ''), facility: String(S.v['E!D7'] || ''),
     material: String(S.v['E!B11'] || ''), diameter: S.v['E!D11'] ?? '', inspector: String(S.v['E!B18'] || ''), contractor: String(S.v['E!D18'] || ''),
@@ -605,25 +627,29 @@ document.addEventListener('input', e => { const i = e.target.dataset && e.target
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pdel != null) { const p = S.photos.splice(+b.dataset.pdel, 1)[0]; if (p) { DB.del(p.id); delete PH[p.id]; } paintPhotos(); save(); }
-  else if (b.id === 'bMemo' || b.id === 'bMemoTop') runPdf('memo', b);
+  else if (b.id === 'bMemo') runPdf('memo', b);
+  else if (b.id === 'bMemoTop' || b.id === 'bPrev') previewPdf('memo', b);
+  else if (b.id === 'phCamL') openCamera();
   else if (b.id === 'bHandU') runPdf('ust', b);
   else if (b.id === 'bHandC') runPdf('coupon', b);
   else if (b.id === 'bXlsx') runXlsx(b, [S.v]);
 });
+async function addPhotoData(d) {
+  if (S.photos.length >= 8) { toast('The tech memo holds up to 8 photos.'); return false; }
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (!dbReady) await new Promise(r => { const t = setInterval(() => { if (dbReady) { clearInterval(t); r(); } }, 100); setTimeout(() => { clearInterval(t); r(); }, 8000); });
+  if (assets) { try { const a = await assets.upload(d2b(d)); PH[id] = blobSrc(a.id); S.photos.push({ id, aid: a.id, caption: '' }); paintPhotos(); return true; } catch (e) { } }
+  PH[id] = d; await DB.put(id, d); S.photos.push({ id, caption: '' }); paintPhotos(); return true;   // kept on this device
+}
 document.addEventListener('change', async e => {
-  if (e.target.id !== 'phIn' && e.target.id !== 'phCam') return;
-  const fromCam = e.target.id === 'phCam';
+  if (!['phIn', 'phCam', 'phCam2'].includes(e.target.id)) return;
+  const fromCam = e.target.id !== 'phIn';
   const all = [...e.target.files], files = all.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)); e.target.value = '';
   if (all.length > files.length) toast((all.length - files.length) + ' file(s) skipped: not an image.');
   for (const f of files) {
     if (S.photos.length >= 8) { toast('The tech memo holds up to 8 photos.'); break; }
-    try {
-      const d = await shrink(f), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      if (!dbReady) await new Promise(r => { const t = setInterval(() => { if (dbReady) { clearInterval(t); r(); } }, 100); setTimeout(() => { clearInterval(t); r(); }, 8000); });
-      if (assets) { const blob = d2b(d); const a = await assets.upload(blob); PH[id] = blobSrc(a.id); S.photos.push({ id, aid: a.id, caption: '' }); }
-      else { PH[id] = d; DB.put(id, d); S.photos.push({ id, caption: '' }); }
-      paintPhotos();
-    } catch (err) { toast('Photo not added: ' + (err?.message || 'upload failed')); }
+    try { await addPhotoData(await shrink(f)); }
+    catch (err) { toast('Photo not added: ' + (err?.message || 'could not read the picture')); }
   }
   paintPhotos(); save();
   if (fromCam && files.length && S.photos.length) toast(S.photos.length >= 8 ? 'Photo added — the tech memo is full (8 photos).' : 'Photo ' + S.photos.length + ' of 8 added. Tap Take photo for another.');
@@ -660,24 +686,114 @@ async function saveFile(name, data) {
   try { await downloads.save({ filename: name, data }); return true; }
   catch (err) { if (err?.code !== 'declined') toast(err?.code === 'host_unavailable' ? 'This app cannot save files — open the page in a browser.' : 'Not saved: ' + (err?.message || 'try again')); return false; }
 }
+async function buildPdf(kind, rec) {
+  const Wx = rec ? C.compute(rec.v) : C.compute(S.v);
+  const ph = rec ? await Promise.all((rec.photos || []).map(async p => ({ src: p.aid ? blobSrc(p.aid) : await DB.get(p.lid).catch(() => null), caption: p.caption })))
+    : S.photos.map(p => ({ src: PH[p.id], caption: p.caption }));
+  const { jsPDF } = await lib('jspdf.umd.min.js', 'jspdf');
+  const imgs = { logo: await dataURL('logo.png') };
+  if (kind === 'ust') imgs.pipe = await dataURL('ust_pipe.jpg');
+  if (kind === 'coupon') { imgs.iron = await dataURL('coup_iron.jpg'); imgs.rcp = await dataURL('coup_rcp.jpg'); imgs.pccp = await dataURL('coup_pccp.jpg'); }
+  const photos = [];
+  for (const p of ph) { if (!okSrc(p.src)) continue; try { photos.push({ src: /^data:/.test(p.src) ? p.src : await dataURL(p.src), caption: p.caption }); } catch (e) { } }
+  const doc = window.InspPDF[kind](jsPDF, Wx, C, imgs, photos);
+  const base = safeName(C.txt(Wx.get('E!E27')) || C.txt(Wx.get('E!B9')) || 'site');
+  const name = kind === 'memo' ? base + ' Tech Memo.pdf' : kind === 'ust' ? base + ' UST handwritten form.pdf' : base + ' Coupon handwritten form.pdf';
+  return { name, blob: doc.output('blob'), photos: photos.length, wanted: ph.length };
+}
 async function runPdf(kind, btn, rec) {
   if (!ready) return;
-  const Wx = rec ? C.compute(rec.v) : C.compute(S.v);
-  const ph = rec ? (rec.photos || []).map(p => ({ src: blobSrc(p.aid), caption: p.caption })) : S.photos.map(p => ({ src: PH[p.id], caption: p.caption }));
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Building PDF…';
-  try {
-    const { jsPDF } = await lib('jspdf.umd.min.js', 'jspdf');
-    const imgs = { logo: await dataURL('logo.png') };
-    if (kind === 'ust') imgs.pipe = await dataURL('ust_pipe.jpg');
-    if (kind === 'coupon') { imgs.iron = await dataURL('coup_iron.jpg'); imgs.rcp = await dataURL('coup_rcp.jpg'); imgs.pccp = await dataURL('coup_pccp.jpg'); }
-    const photos = [];
-    for (const p of ph) { if (!okSrc(p.src)) continue; try { photos.push({ src: /^data:/.test(p.src) ? p.src : await dataURL(p.src), caption: p.caption }); } catch (e) { } }
-    const doc = window.InspPDF[kind](jsPDF, Wx, C, imgs, photos);
-    const base = safeName(C.txt(Wx.get('E!E27')) || C.txt(Wx.get('E!B9')) || 'site');
-    const name = kind === 'memo' ? base + ' Tech Memo.pdf' : kind === 'ust' ? base + ' UST handwritten form.pdf' : base + ' Coupon handwritten form.pdf';
-    if (await saveFile(name, doc.output('blob'))) toast('PDF saved');
-  } catch (err) { toast('PDF not created: ' + (err?.message || err)); console.error(err); }
+  try { const r = await buildPdf(kind, rec); if (await saveFile(r.name, r.blob)) toast('PDF saved'); }
+  catch (err) { toast('PDF not created: ' + (err?.message || err)); console.error(err); }
   btn.disabled = false; btn.textContent = old;
+}
+/* ---------- report preview: the PDF's pages as pictures, then Download or Print ---------- */
+const CAN_PRINT = !!window.SP_CONFIG;   // printing works in the SharePoint / phone-app versions; Claude's viewer blocks it
+let PV = null;
+async function previewPdf(kind, btn, rec) {
+  if (!ready) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Building preview…';
+  try {
+    const r = await buildPdf(kind, rec);
+    let dlg = $('pvDlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'pvDlg'; dlg.setAttribute('aria-label', 'Report preview');
+      dlg.innerHTML = `<div class="pvTop"><h3 id="pvT"></h3><button type="button" class="pri" id="pvDl">Download PDF</button>${CAN_PRINT ? '<button type="button" id="pvPr">Print</button>' : ''}<button type="button" id="pvX">Close</button></div><div class="pvBody" id="pvB"></div>`;
+      document.body.appendChild(dlg);
+      $('pvX').onclick = () => dlg.close();
+      $('pvDl').onclick = async () => { if (PV && await saveFile(PV.name, PV.blob)) toast('PDF saved'); };
+      if (CAN_PRINT) $('pvPr').onclick = () => printPages();
+    }
+    PV = r; $('pvT').textContent = r.name; $('pvB').innerHTML = '<p class="hint">Showing the report…</p>';
+    dlg.showModal();
+    if (r.wanted > r.photos) toast((r.wanted - r.photos) + ' photo(s) could not be added — they may be stored on another device.');
+    const pdfjs = await lib('pdf.min.js', 'pdfjsLib');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.js', location.href).href;
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(await r.blob.arrayBuffer()) }).promise;
+    const box = $('pvB'); box.innerHTML = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const pg = await pdf.getPage(i), v1 = pg.getViewport({ scale: 1 });
+      const scale = Math.min(2.6, Math.max(1.4, (Math.min(box.clientWidth || 900, 900) * (window.devicePixelRatio || 1)) / v1.width));
+      const vp = pg.getViewport({ scale }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      const im = new Image(); im.alt = 'Page ' + i + ' of ' + pdf.numPages; im.src = c.toDataURL('image/jpeg', 0.92); box.appendChild(im);
+    }
+  } catch (err) { toast('Preview not available: ' + (err?.message || err)); console.error(err); const b = $('pvB'); if (b) b.innerHTML = '<p class="hint">The preview could not be shown here, but you can still download the PDF.</p>'; }
+  btn.disabled = false; btn.textContent = old;
+}
+function printPages() {
+  const pages = [...document.querySelectorAll('#pvB img')]; if (!pages.length) return;
+  let pb = $('printBox'); if (!pb) { pb = document.createElement('div'); pb.id = 'printBox'; document.body.appendChild(pb); }
+  pb.innerHTML = pages.map(i => `<img src="${i.src}" alt="">`).join('');
+  $('pvDlg').close(); document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); pb.innerHTML = ''; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(() => window.print(), 50);
+}
+/* ---------- in-app camera: stays inside the form, so the phone can't close it while the camera app is open ---------- */
+const CAM = { st: null, face: 'environment' };
+function camDlg() {
+  let d = $('camDlg'); if (d) return d;
+  d = document.createElement('dialog'); d.id = 'camDlg'; d.setAttribute('aria-label', 'Camera');
+  d.innerHTML = `<div class="camTop"><span id="camN"></span><button type="button" id="camX">Done</button></div>
+    <video id="camV" playsinline muted autoplay></video>
+    <div class="camMsg" id="camMsg" hidden><p id="camMsgT"></p><label>Use the phone's camera app<input id="phCam2" type="file" accept="image/*" capture="environment"></label></div>
+    <div class="camBar"><span class="camThumb" id="camT"></span><button type="button" id="camShot" aria-label="Take photo"></button><button type="button" class="flip" id="camFlip">Switch</button></div>`;
+  document.body.appendChild(d);
+  $('camX').onclick = () => closeCamera();
+  d.addEventListener('cancel', e => { e.preventDefault(); closeCamera(); });
+  $('camShot').onclick = shootCamera;
+  $('camFlip').onclick = () => { CAM.face = CAM.face === 'environment' ? 'user' : 'environment'; startCamera(); };
+  $('phCam2').addEventListener('change', () => setTimeout(closeCamera, 0));
+  return d;
+}
+function camCount() { const n = S.photos.length; $('camN').textContent = n + ' of 8 photos'; $('camShot').disabled = n >= 8; const p = S.photos[n - 1]; $('camT').style.backgroundImage = p && okSrc(PH[p.id]) ? `url("${PH[p.id]}")` : ''; }
+function camFail(msg) { $('camV').hidden = true; $('camMsg').hidden = false; $('camMsgT').textContent = msg; $('camShot').disabled = true; $('camFlip').hidden = true; }
+async function startCamera() {
+  if (CAM.st) CAM.st.getTracks().forEach(t => t.stop());
+  $('camV').hidden = false; $('camMsg').hidden = true; $('camFlip').hidden = false;
+  if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) return camFail('This browser can\'t show the camera inside the form.');
+  try {
+    CAM.st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: CAM.face }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    $('camV').srcObject = CAM.st; await $('camV').play().catch(() => { }); camCount();
+  } catch (e) {
+    camFail(e && e.name === 'NotAllowedError' ? 'Camera access was not allowed. Allow the camera for this app in the phone\'s settings, or use the phone\'s camera app instead.' : 'The camera could not be opened here.');
+  }
+}
+async function openCamera() {
+  if (S.photos.length >= 8) { toast('The tech memo holds up to 8 photos. Delete one to add another.'); return; }
+  const d = camDlg(); d.showModal(); camCount(); await startCamera();
+}
+function closeCamera() { if (CAM.st) CAM.st.getTracks().forEach(t => t.stop()); CAM.st = null; const d = $('camDlg'); if (d?.open) d.close(); paintPhotos(); save(); }
+async function shootCamera() {
+  const v = $('camV'), w = v.videoWidth, h = v.videoHeight; if (!w || S.photos.length >= 8) return;
+  const k = Math.min(1, 1400 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const d = $('camDlg'); d.classList.remove('camFlash'); void d.offsetWidth; d.classList.add('camFlash');
+  $('camShot').disabled = true;
+  try { await addPhotoData(c.toDataURL('image/jpeg', 0.86)); save(); toast(S.photos.length >= 8 ? 'Photo added — the tech memo is full (8 photos).' : 'Photo ' + S.photos.length + ' of 8 added.'); }
+  catch (e) { toast('Photo not added: ' + (e?.message || 'try again')); }
+  camCount(); if (S.photos.length >= 8) setTimeout(closeCamera, 600);
 }
 let EXP = null;
 async function runXlsx(btn, vs, name) {
@@ -707,7 +823,7 @@ $('fOpen').onchange = async e => {
   try {
     const j = JSON.parse(await f.text()); if (!j || j.app !== 'hrsd-inspection-forms' || typeof j.v !== 'object') throw new Error('this is not a site file from this page');
     await flush();
-    await DB.clear(); for (const k in PH) delete PH[k];
+    for (const k in PH) delete PH[k];
     const v = {}; for (const [k, x] of Object.entries(j.v)) if (/^[ECUR]![A-Z]+\d+$/.test(k) && (typeof x === 'number' || typeof x === 'string')) v[k] = x;
     S = { id: uid(), v, photos: [] }; savedAt = null; dirty = false;
     for (const p of (j.photos || []).slice(0, 8)) if (typeof p.src === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(p.src)) {
@@ -718,7 +834,7 @@ $('fOpen').onchange = async e => {
     rebuild(); save(); toast('Site file opened as a new test in the database');
   } catch (err) { toast('Could not open: ' + err.message); }
 };
-async function fresh(v = {}) { await DB.clear(); for (const k in PH) delete PH[k]; S = { id: uid(), v, photos: [] }; savedAt = null; dirty = false; rebuild(); saveChip(); ls.set('insp-draft', { id: S.id, v: S.v, photos: [] }); if (Object.keys(v).length) save(); tab = 'entry'; showTab(); scrollTo(0, 0); }
+async function fresh(v = {}) { /* photos kept on this device belong to saved tests, so they stay */ for (const k in PH) delete PH[k]; S = { id: uid(), v, photos: [] }; savedAt = null; dirty = false; rebuild(); saveChip(); ls.set('insp-draft', { id: S.id, v: S.v, photos: [] }); if (Object.keys(v).length) save(); tab = 'entry'; showTab(); scrollTo(0, 0); }
 $('bNew').onclick = async () => {
   if (Object.keys(S.v).length && !(await flush()) && !(await ask('Not saved', 'This test could not be saved to the database. Clear it anyway?', [['Cancel', false], ['Clear', true, 1]]))) return;
   await fresh(); toast('New test — the forms are clear');
@@ -778,7 +894,8 @@ function load(r, copy) {
     if (typeof v['E!D9'] === 'number') v['E!D9'] = v['E!D9'] + 1;
     return fresh(v).then(() => toast('Copied as a new test — site and pipe details kept, test site # + 1'));
   }
-  S = { id: r.id, v: { ...(r.v || {}) }, photos: (r.photos || []).map(p => { const id = 'p' + Math.random().toString(36).slice(2, 9); PH[id] = blobSrc(p.aid); return { id, aid: p.aid, caption: p.caption || '' }; }) };
+  S = { id: r.id, v: { ...(r.v || {}) }, photos: (r.photos || []).map(p => { if (!p.aid) return { id: p.lid || 'p' + Math.random().toString(36).slice(2, 9), caption: p.caption || '' }; const id = 'p' + Math.random().toString(36).slice(2, 9); PH[id] = blobSrc(p.aid); return { id, aid: p.aid, caption: p.caption || '' }; }) };
+  (async () => { for (const p of S.photos) if (!p.aid) { const x = await DB.get(p.id).catch(() => null); if (x) PH[p.id] = x; } paintPhotos(); })();
   savedAt = r.updatedAt || null; dirty = false; rebuild(); ls.set('insp-draft', { id: S.id, v: S.v, photos: S.photos, dirty, savedAt }); tab = 'entry'; showTab(); scrollTo(0, 0);
 }
 $('rl').addEventListener('click', async e => {
@@ -788,7 +905,8 @@ $('rl').addEventListener('click', async e => {
   if (d.pdf) { if (r.id === S.id) { await flush(); runPdf('memo', b); } else runPdf('memo', b, r); return; }
   if (d.open || d.copy) { if (r.id === S.id && d.open) { drawer(false); return; } if (!(await flush()) && !(await ask('Not saved', 'The open test could not be saved. Leave it anyway?', [['Cancel', false], ['Leave', true, 1]]))) return; drawer(false); await load(r, !!d.copy); return; }
   if (d.rm && await ask('Delete this test?', 'Delete ' + (r.siteId || 'this test') + ' (' + (r.type || 'no type') + ', ' + dstr(r.date) + ') from the database? This cannot be undone.', [['Cancel', false], ['Delete', true, 1]])) {
-    try { if (db) await db.doc('tests/' + id).delete(); else { const all = ls.get('insp-tests') || {}; delete all[id]; ls.set('insp-tests', all); tests = Object.values(all); renderList(); }
+    try { for (const p of (r.photos || [])) if (p.lid) DB.del(p.lid);   // remove this test's photos from the device
+      if (db) await db.doc('tests/' + id).delete(); else { const all = ls.get('insp-tests') || {}; delete all[id]; ls.set('insp-tests', all); tests = Object.values(all); renderList(); }
       if (id === S.id) { clearTimeout(aT); dirty = false; await fresh(); } toast('Test deleted'); } catch (err) { toast('Not deleted: ' + (err?.message || 'try again')); }
   }
 });
