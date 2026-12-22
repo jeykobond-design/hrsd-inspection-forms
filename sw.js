@@ -2,7 +2,7 @@
  * Keeps a copy of the form's own files on the phone so it opens with no signal,
  * and keeps tech memo photos so they show offline. SharePoint data calls (/_api/) always go to the server.
  * VERSION changes with every build, so a new package replaces the old copy the next time the app is opened online. */
-const VERSION = 'gh-454f6fe12864';
+const VERSION = 'gh-004a7af0fcbc';
 const FILES = ["apple-touch-icon.png", "barlow-latin-400-normal.woff2", "barlow-latin-500-normal.woff2", "barlow-latin-600-normal.woff2", "barlow-latin-700-normal.woff2", "barlow-semi-condensed-latin-600-normal.woff2", "barlow-semi-condensed-latin-700-normal.woff2", "calc.js", "config.js", "coup_iron.jpg", "coup_pccp.jpg", "coup_rcp.jpg", "daily-app.js", "daily.html", "exports.json", "favicon-64.png", "fonts.css", "forms-app.js", "forms.html", "hrsd_icon_w.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html", "jspdf.umd.min.js", "logo-dark.css", "logo.png", "manifest.json", "pdf.js", "pdf.min.js", "pdf.worker.min.js", "pipe.json", "sp.js", "ust_pipe.jpg", "xlsx.full.min.js"];
 const APP = 'insp-app-' + VERSION, PHOTOS = 'insp-photos-v1';
 
